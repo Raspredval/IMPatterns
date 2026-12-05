@@ -11,6 +11,11 @@ static_assert(__cplusplus >= 202302L, "requires C++23 minimum version");
 namespace imp {
     class Match {
     public:
+        Match() :
+            iBegin(-1),
+            uLength(0),
+            bGood(false) {}
+
         Match(intptr_t iBegin, size_t uLength, bool bGood = true) :
             iBegin(iBegin),
             uLength((uLength << 1) >> 1),
