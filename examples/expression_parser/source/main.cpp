@@ -290,9 +290,4 @@ int main() {
             err.what());
         return EXIT_FAILURE;
     }
-    catch (const boost::exception& err) {
-        std::print(stderr, "Error: {}\n",
-            boost::diagnostic_information(err));
-        return EXIT_FAILURE;
-    }
 }
