@@ -98,6 +98,13 @@ namespace imp {
         static constexpr const CharSet&
         LineBreak   = imp::LineBreak;
 
+        using Capture =
+            imp::Capture<CaptTag>;
+        using Captures =
+            imp::Captures<CaptTag>;
+        using CaptureView =
+            imp::CaptureView<CaptTag>;
+
         template<typename Fn>
         struct __wrapper : public Fn {};
 
@@ -105,7 +112,7 @@ namespace imp {
         friend Pattern<CaptTag, UserData> auto
         constexpr operator>>(const __wrapper<Lhs>& lhs, const __wrapper<Rhs>& rhs) {
             return __wrapper{[tpl = std::make_tuple(lhs, rhs)]
-            (MemStream& stream, Captures<CaptTag>& captures, UserData usr_val) -> Match {
+            (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 Match
                     mLhs    = std::get<0>(tpl)(stream, captures, usr_val);
                 if (mLhs)
@@ -118,7 +125,7 @@ namespace imp {
         friend Pattern<CaptTag, UserData> auto
         constexpr operator|(const __wrapper<Lhs>& lhs, const __wrapper<Rhs>& rhs) {
             return __wrapper{[tpl = std::make_tuple(lhs, rhs)]
-            (MemStream& stream, Captures<CaptTag>& captures, UserData usr_val) -> Match {
+            (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 intptr_t
                     iBegin  = stream.GetPos();
                 size_t
@@ -138,7 +145,7 @@ namespace imp {
         friend Pattern<CaptTag, UserData> auto
         constexpr operator/(const __wrapper<Lhs>& fn, const __wrapper<Rhs>& handler) {
             return __wrapper{[tpl = std::make_tuple(fn, handler)]
-            (MemStream& stream, Captures<CaptTag>& captures, UserData usr_val) -> Match {
+            (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 return std::get<1>(tpl)(
                     stream,
                     std::get<0>(tpl)(
@@ -154,7 +161,7 @@ namespace imp {
         static Pattern<CaptTag, UserData> auto
         constexpr Str() {
             return __wrapper{[]
-            (MemStream& stream, Captures<CaptTag>&, UserData) -> Match {
+            (MemStream& stream, Captures&, UserData) -> Match {
                 intptr_t
                     iBegin  = stream.GetPos();
                 for (size_t i = 0; i != strMatch.size(); ++i) {
@@ -171,7 +178,7 @@ namespace imp {
         static Pattern<CaptTag, UserData> auto
         constexpr Set() {
             return __wrapper{[]
-            (MemStream& stream, Captures<CaptTag>&, UserData) -> Match {
+            (MemStream& stream, Captures&, UserData) -> Match {
                 intptr_t
                     iBegin  = stream.GetPos();
                 auto optc   = stream.Read();
@@ -191,7 +198,7 @@ namespace imp {
         static Pattern<CaptTag, UserData> auto
         constexpr NegSet() {
             return __wrapper{[]
-            (MemStream& stream, Captures<CaptTag>&, UserData) -> Match {
+            (MemStream& stream, Captures&, UserData) -> Match {
                 intptr_t
                     iBegin  = stream.GetPos();
                 auto optc   = stream.Read();
@@ -210,7 +217,7 @@ namespace imp {
         static Pattern<CaptTag, UserData> auto
         constexpr AnyChar() {
             return __wrapper{[]
-            (MemStream& stream, Captures<CaptTag>&, UserData) -> Match {
+            (MemStream& stream, Captures&, UserData) -> Match {
                 intptr_t
                     iBegin  = stream.GetPos();
                 return ((bool)stream.Read())
@@ -222,7 +229,7 @@ namespace imp {
         static Pattern<CaptTag, UserData> auto
         constexpr NoChars() {
             return __wrapper{[]
-            (MemStream& stream, Captures<CaptTag>&, UserData) -> Match {
+            (MemStream& stream, Captures&, UserData) -> Match {
                 intptr_t
                     iBegin  = stream.GetPos();
                 return ((bool)stream.Read())
@@ -236,7 +243,7 @@ namespace imp {
         static Pattern<CaptTag, UserData> auto
         constexpr UpTo(const Pattern<CaptTag, UserData> auto& fn) {
             return __wrapper{[fn]
-            (MemStream& stream, Captures<CaptTag>& captures, UserData usr_val) -> Match {
+            (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 intptr_t
                     iBegin  = stream.GetPos();
                 Match
@@ -262,7 +269,7 @@ namespace imp {
         static Pattern<CaptTag, UserData> auto
         constexpr AtLeast(const Pattern<CaptTag, UserData> auto& fn) {
             return __wrapper{[fn]
-            (MemStream& stream, Captures<CaptTag>& captures, UserData usr_val) -> Match {
+            (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 intptr_t
                     iBegin  = stream.GetPos();
                 Match
@@ -295,7 +302,7 @@ namespace imp {
         static Pattern<CaptTag, UserData> auto
         constexpr Exactly(const Pattern<CaptTag, UserData> auto& fn) {
             return __wrapper{[fn]
-            (MemStream& stream, Captures<CaptTag>& captures, UserData usr_val) -> Match {
+            (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 intptr_t
                     iBegin  = stream.GetPos();
                 Match
@@ -329,8 +336,8 @@ namespace imp {
         static Pattern<CaptTag, UserData> auto
         constexpr CaptGr(const Pattern<CaptTag, UserData> auto& fn) {
             return __wrapper{[fn]
-            (MemStream& stream, Captures<CaptTag>& captures, UserData usr_val) -> Match {
-                Captures<CaptTag>
+            (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
+                Captures
                     inner_captures;
                 Match
                     mCur    = fn(stream, inner_captures, usr_val);
@@ -348,8 +355,8 @@ namespace imp {
         static Pattern<CaptTag, UserData> auto
         constexpr CaptGr(const Pattern<CaptTag, UserData> auto& fn, const Handler<CaptTag, UserData> auto& handler) {
             return __wrapper{[tpl = std::make_tuple(fn, handler)]
-            (MemStream& stream, Captures<CaptTag>& captures, UserData usr_val) -> Match {
-                Captures<CaptTag>
+            (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
+                Captures
                     inner_captures;
                 Match
                     mCur    = std::get<1>(tpl)(
@@ -374,7 +381,7 @@ namespace imp {
         static Pattern<CaptTag, UserData> auto
         constexpr Capt(const Pattern<CaptTag, UserData> auto& fn) {
             return __wrapper{[fn]
-            (MemStream& stream, Captures<CaptTag>& captures, UserData usr_val) -> Match {
+            (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 Match
                     mCur    = fn(stream, captures, usr_val);
                 if (mCur) {
@@ -390,14 +397,14 @@ namespace imp {
         static Pattern<CaptTag, UserData> auto
         CaptMerge(const Pattern<CaptTag, UserData> auto& fn) {
             return __wrapper{[fn]
-            (MemStream& stream, Captures<CaptTag>& captures, UserData usr_val) -> Match {
-                Captures<CaptTag>
+            (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
+                Captures
                     inner_captures;
                 Match
                     mCur    = fn(stream, inner_captures, usr_val);
                 if (mCur) {
                     if (!captures.empty()) {
-                        Capture<CaptTag>&
+                        Capture&
                             captLast    = captures.back();
                         captLast.tag    = capt_tag;
                         captLast.match  += mCur;
@@ -422,7 +429,7 @@ namespace imp {
                 dict = { args... };
 
             return __wrapper{[]
-            (MemStream& stream, Captures<CaptTag>&, UserData) -> Match {
+            (MemStream& stream, Captures&, UserData) -> Match {
                 intptr_t
                     iBegin  = stream.GetPos(),
                     iEnd    = iBegin;
@@ -457,7 +464,7 @@ namespace imp {
                 dict = { args... };
 
             return __wrapper{[fn]
-            (MemStream& stream, Captures<CaptTag>& captures, UserData usr_val) -> Match {
+            (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 Match
                     m   = fn(stream, captures, usr_val);
                 if (m) {
@@ -499,7 +506,7 @@ namespace imp {
                 dict            = { args.capt_str... };
 
             return __wrapper{[]
-            (MemStream& stream, Captures<CaptTag>& captures, UserData) -> Match {
+            (MemStream& stream, Captures& captures, UserData) -> Match {
                 intptr_t
                     iBegin  = stream.GetPos(),
                     iEnd    = iBegin;
@@ -545,7 +552,7 @@ namespace imp {
         static Pattern<CaptTag, UserData> auto
         constexpr LookAhead(const Pattern<CaptTag, UserData> auto& fn) {
             return __wrapper{[fn]
-            (MemStream& stream, Captures<CaptTag>& captures, UserData usr_val) -> Match {
+            (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 intptr_t
                     iBegin  = stream.GetPos();
                 size_t
@@ -560,7 +567,7 @@ namespace imp {
         static Pattern<CaptTag, UserData> auto
         constexpr Not(const Pattern<CaptTag, UserData> auto& fn) {
             return [fn]
-            (MemStream& stream, Captures<CaptTag>& captures, UserData usr_val) -> Match {
+            (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 Match
                     mCur    = fn(stream, captures, usr_val);
                 mCur.Toggle();
@@ -569,37 +576,37 @@ namespace imp {
         }
 
         using CRule =
-            Match(*)(MemStream&, Captures<CaptTag>&, UserData);
+            Match(*)(MemStream&, Captures&, UserData);
 
         template<CRule fn>
         static Pattern<CaptTag, UserData> auto
         constexpr Fn() {
             return __wrapper{[]
-            (MemStream& s, Captures<CaptTag>& g, UserData u) -> Match {
+            (MemStream& s, Captures& g, UserData u) -> Match {
                 return fn(s, g, u);
             }};
         }
 
         using CHandler =
-            Match(*)(MemStream&, Match, CaptureView<CaptTag>, UserData);
+            Match(*)(MemStream&, Match, CaptureView, UserData);
 
         template<CHandler fn>
         static Handler<CaptTag, UserData> auto
         constexpr Fn() {
             return __wrapper{[]
-            (MemStream& s, Match m, CaptureView<CaptTag> c, UserData u) -> Match {
+            (MemStream& s, Match m, CaptureView c, UserData u) -> Match {
                 return fn(s, m, c, u);
             }};
         }
 
         static Match
-        constexpr Eval(const Pattern<CaptTag, UserData> auto& fn, MemStream& stream, Captures<CaptTag>& captures, UserData usr_val = {}) {
+        constexpr Eval(const Pattern<CaptTag, UserData> auto& fn, MemStream& stream, Captures& captures, UserData usr_val = {}) {
             return fn(stream, captures, usr_val);
         }
 
         static Match
         constexpr Eval(const Pattern<CaptTag, UserData> auto& fn, MemStream& stream, UserData usr_val = {}) {
-            Captures<CaptTag>
+            Captures
                 captures;
             return Eval(fn, stream, captures, usr_val);
         }
