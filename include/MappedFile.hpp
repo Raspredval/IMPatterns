@@ -11,17 +11,41 @@ namespace imp {
     namespace ipc = boost::interprocess;
     class MappedFile {
     public:
-        MappedFile(std::string_view strvFilename) :
-            mfile(strvFilename.data(), ipc::read_only)
-        {
-            this->initMappedRegion();
+        MappedFile(std::string_view strvFilename) {
+            try {
+                this->mfile     = ipc::file_mapping(
+                                    strvFilename.data(), ipc::read_only);
+                ipc::offset_t
+                    iFileSize   = -1;
+                if (this->mfile.get_size(iFileSize)) {
+                    this->mview = ipc::mapped_region(
+                                    this->mfile, ipc::read_only,
+                                    0, (size_t)iFileSize);
+                }
+            } catch(const boost::exception& err) {
+                throw std::runtime_error(
+                    boost::diagnostic_information(err, false)
+                );
+            }
         }
 
         #ifdef _WIN32
-        MappedFile(std::wstring_view strvFilename) :
-            mfile(strvFilename.data(), ipc::read_only)
-        {
-            this->initMappedRegion();
+        MappedFile(std::wstring_view strvFilename) {
+            try {
+                this->mfile     = ipc::file_mapping(
+                                    strvFilename.data(), ipc::read_only);
+                ipc::offset_t
+                    iFileSize   = -1;
+                if (this->mfile.get_size(iFileSize)) {
+                    this->mview = ipc::mapped_region(
+                                    this->mfile, ipc::read_only,
+                                    0, (size_t)iFileSize);
+                }
+            } catch(const boost::exception& err) {
+                throw std::runtime_error(
+                    boost::diagnostic_information(err, false)
+                );
+            }
         }
         #endif
 
@@ -34,17 +58,6 @@ namespace imp {
         }
 
     private:
-        void
-        initMappedRegion() {
-            ipc::offset_t
-                iFileSize   = -1;
-            if (this->mfile.get_size(iFileSize)) {
-                this->mview = ipc::mapped_region(
-                                this->mfile, ipc::read_only,
-                                0, (size_t)iFileSize);
-            }
-        }
-
         ipc::file_mapping
             mfile;
         ipc::mapped_region
