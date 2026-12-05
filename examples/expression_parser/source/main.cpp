@@ -265,7 +265,7 @@ int main() {
         if (file_view.empty())
             throw std::runtime_error("empty file view");
 
-        imp::Captures<Token>
+        pt::Captures
             tokens  = {};
         imp::MemStream
             stream  = {file_view};
