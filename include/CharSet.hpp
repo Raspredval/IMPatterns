@@ -17,27 +17,27 @@ namespace imp {
         constexpr void
         insert(char c) {
             uint64_t
-                uc  = (uint64_t)(c);
+                uc  = (uint64_t)(c & 0x7f);
             this->lpMap[uc >> 6] |= (uint64_t)1 << (uc & 63);
         }
 
         constexpr void
         remove(char c) noexcept {
             uint64_t
-                uc  = (uint64_t)(c);
+                uc  = (uint64_t)(c & 0x7f);
             this->lpMap[uc >> 6] &= ~((uint64_t)1 << (uc & 63));
         }
 
         constexpr bool
         contains(char c) const noexcept {
             uint64_t
-                uc  = (uint64_t)(c);
+                uc  = (uint64_t)(c & 0x7f);
             return (this->lpMap[uc >> 6] & ((uint64_t)1 << (uc & 63))) != 0;
         }
 
         friend constexpr CharSet&
         operator+=(CharSet& lhs, const CharSet& rhs) noexcept {
-            for (size_t i = 0; i != 4; ++i) {
+            for (size_t i = 0; i != 2; ++i) {
                 lhs.lpMap[i] |= rhs.lpMap[i];
             }
 
@@ -46,7 +46,7 @@ namespace imp {
 
         friend constexpr CharSet&
         operator-=(CharSet& lhs, const CharSet& rhs) noexcept {
-            for (size_t i = 0; i != 4; ++i) {
+            for (size_t i = 0; i != 2; ++i) {
                 lhs.lpMap[i] &= ~rhs.lpMap[i];
             }
 
@@ -68,7 +68,7 @@ namespace imp {
         }
 
         uint64_t
-            lpMap[4] = {0,0,0,0};
+            lpMap[2] = {0,0};
     };
 
     inline constexpr CharSet
