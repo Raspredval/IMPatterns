@@ -141,7 +141,7 @@ namespace imp {
             return *this;
         }
 
-        Vector(const std::initializer_list<value_type>& list) {
+        Vector(std::initializer_list<value_type> list) {
             for (auto& obj : list)
                 this->push_back(std::move(obj));
         }
@@ -178,11 +178,15 @@ namespace imp {
 
         const value_type&
         operator[](size_t uIndex) const noexcept {
+            assert(uIndex < this->size());
+
             return this->data()[uIndex];
         }
 
         value_type&
         operator[](size_t uIndex) noexcept {
+            assert(uIndex < this->size());
+
             return this->data()[uIndex];
         }
 
@@ -261,7 +265,7 @@ namespace imp {
 
             std::destroy_at(
                 &this->lpHeader->data()[
-                    this->lpHeader->uSize -= 1]
+                    --this->lpHeader->uSize]
             );
         }
 
