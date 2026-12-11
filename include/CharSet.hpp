@@ -5,10 +5,10 @@ static_assert(__cplusplus >= 202302L, "requires C++23 minimum version");
 #include <cstdint>
 
 namespace imp {
-    struct CharSet {
+    struct AsciiCharSet {
         template<size_t n>
             requires (n > 1)
-        constexpr CharSet(const char (&lpcSet)[n]) noexcept {
+        constexpr AsciiCharSet(const char (&lpcSet)[n]) noexcept {
             for (size_t i = 0; i != (n - 1); ++i) {
                 this->insert(lpcSet[i]);
             }
@@ -35,8 +35,8 @@ namespace imp {
             return (this->lpMap[uc >> 6] & ((uint64_t)1 << (uc & 63))) != 0;
         }
 
-        friend constexpr CharSet&
-        operator+=(CharSet& lhs, const CharSet& rhs) noexcept {
+        friend constexpr AsciiCharSet&
+        operator+=(AsciiCharSet& lhs, const AsciiCharSet& rhs) noexcept {
             for (size_t i = 0; i != 2; ++i) {
                 lhs.lpMap[i] |= rhs.lpMap[i];
             }
@@ -44,8 +44,8 @@ namespace imp {
             return lhs;
         }
 
-        friend constexpr CharSet&
-        operator-=(CharSet& lhs, const CharSet& rhs) noexcept {
+        friend constexpr AsciiCharSet&
+        operator-=(AsciiCharSet& lhs, const AsciiCharSet& rhs) noexcept {
             for (size_t i = 0; i != 2; ++i) {
                 lhs.lpMap[i] &= ~rhs.lpMap[i];
             }
@@ -53,16 +53,16 @@ namespace imp {
             return lhs;
         }
 
-        friend constexpr CharSet
-        operator+(const CharSet& lhs, const CharSet& rhs) noexcept {
-            CharSet
+        friend constexpr AsciiCharSet
+        operator+(const AsciiCharSet& lhs, const AsciiCharSet& rhs) noexcept {
+            AsciiCharSet
                 result  = lhs;
             return result += rhs;
         }
 
-        friend constexpr CharSet
-        operator-(const CharSet& lhs, const CharSet& rhs) noexcept {
-            CharSet
+        friend constexpr AsciiCharSet
+        operator-(const AsciiCharSet& lhs, const AsciiCharSet& rhs) noexcept {
+            AsciiCharSet
                 result  = lhs;
             return result -= rhs;
         }
@@ -71,33 +71,35 @@ namespace imp {
             lpMap[2] = {0,0};
     };
 
-    inline constexpr CharSet
-    Digit       = {"0123456789"};
+    namespace ascii {
+        inline constexpr AsciiCharSet
+        Digit       = {"0123456789"};
 
-    inline constexpr CharSet
-    HexDigit    = Digit + "abcdefABCDEF";
+        inline constexpr AsciiCharSet
+        HexDigit    = Digit + "abcdefABCDEF";
 
-    inline constexpr CharSet
-    OctDigit    = {"01234567"};
+        inline constexpr AsciiCharSet
+        OctDigit    = {"01234567"};
 
-    inline constexpr CharSet
-    BinDigit    = {"01"};
+        inline constexpr AsciiCharSet
+        BinDigit    = {"01"};
 
-    inline constexpr CharSet
-    Uppercase   = {"ABCDEFGHIJKLMNOPQRSTUVWXYZ"};
+        inline constexpr AsciiCharSet
+        Uppercase   = {"ABCDEFGHIJKLMNOPQRSTUVWXYZ"};
 
-    inline constexpr CharSet
-    Lowercase   = {"abcdefghijklmnopqrstuvwxyz"};
+        inline constexpr AsciiCharSet
+        Lowercase   = {"abcdefghijklmnopqrstuvwxyz"};
 
-    inline constexpr CharSet
-    Alpha       = Uppercase + Lowercase;
+        inline constexpr AsciiCharSet
+        Alpha       = Uppercase + Lowercase;
 
-    inline constexpr CharSet
-    Alnum       = Alpha + Digit;
+        inline constexpr AsciiCharSet
+        Alnum       = Alpha + Digit;
 
-    inline constexpr CharSet
-    Space       = {" \t\v\r\f"};
+        inline constexpr AsciiCharSet
+        Space       = {" \t\v\r\f"};
 
-    inline constexpr CharSet
-    LineBreak   = {"\n"};
+        inline constexpr AsciiCharSet
+        LineBreak   = {"\n"};
+    }
 }

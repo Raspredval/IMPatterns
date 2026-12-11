@@ -68,35 +68,35 @@ namespace imp {
 
     template<typename CaptTag, typename UserData>
     struct Patterns {
-        static constexpr const CharSet&
-        Digit       = imp::Digit;
+        static constexpr const AsciiCharSet&
+        Digit       = imp::ascii::Digit;
 
-        static constexpr const CharSet&
-        HexDigit    = imp::HexDigit;
+        static constexpr const AsciiCharSet&
+        HexDigit    = imp::ascii::HexDigit;
 
-        static constexpr const CharSet&
-        OctDigit    = imp::OctDigit;
+        static constexpr const AsciiCharSet&
+        OctDigit    = imp::ascii::OctDigit;
 
-        static constexpr const CharSet&
-        BinDigit    = imp::BinDigit;
+        static constexpr const AsciiCharSet&
+        BinDigit    = imp::ascii::BinDigit;
 
-        static constexpr const CharSet&
-        Uppercase   = imp::Uppercase;
+        static constexpr const AsciiCharSet&
+        Uppercase   = imp::ascii::Uppercase;
 
-        static constexpr const CharSet&
-        Lowercase   = imp::Lowercase;
+        static constexpr const AsciiCharSet&
+        Lowercase   = imp::ascii::Lowercase;
 
-        static constexpr const CharSet&
-        Alpha       = imp::Alpha;
+        static constexpr const AsciiCharSet&
+        Alpha       = imp::ascii::Alpha;
 
-        static constexpr const CharSet&
-        Alnum       = imp::Alnum;
+        static constexpr const AsciiCharSet&
+        Alnum       = imp::ascii::Alnum;
 
-        static constexpr const CharSet&
-        Space       = imp::Space;
+        static constexpr const AsciiCharSet&
+        Space       = imp::ascii::Space;
 
-        static constexpr const CharSet&
-        LineBreak   = imp::LineBreak;
+        static constexpr const AsciiCharSet&
+        LineBreak   = imp::ascii::LineBreak;
 
         using Capture =
             imp::Capture<CaptTag>;
@@ -174,7 +174,7 @@ namespace imp {
             }};
         }
 
-        template<CharSet chset>
+        template<AsciiCharSet chset>
         static Pattern<CaptTag, UserData> auto
         constexpr Set() {
             return __wrapper{[]
@@ -194,7 +194,7 @@ namespace imp {
             }};
         }
 
-        template<CharSet chset>
+        template<AsciiCharSet chset>
         static Pattern<CaptTag, UserData> auto
         constexpr NegSet() {
             return __wrapper{[]
