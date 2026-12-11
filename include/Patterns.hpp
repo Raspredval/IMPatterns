@@ -59,7 +59,7 @@ namespace imp {
             consteval TaggedFixedString(const char (&szData)[n], const CaptTag& tag) :
                 capt_str{szData}, capt_tag{tag} {}
 
-            const FixedString<n>
+            const FixedAsciiString<n>
                 capt_str;
             const CaptTag
                 capt_tag;
@@ -157,7 +157,7 @@ namespace imp {
             }};
         }
 
-        template<FixedString strMatch>
+        template<FixedAsciiString strMatch>
         static Pattern<CaptTag, UserData> auto
         constexpr Str() {
             return __wrapper{[]
@@ -421,7 +421,7 @@ namespace imp {
             }};
         }
 
-        template<FixedString... args>
+        template<FixedAsciiString... args>
             requires (sizeof...(args) != 0)
         static Pattern<CaptTag, UserData> auto
         constexpr Dict() {
@@ -433,7 +433,7 @@ namespace imp {
                 intptr_t
                     iBegin  = stream.GetPos(),
                     iEnd    = iBegin;
-                Dictionary::DictMatch
+                AsciiDictionary::DictMatch
                     dm      = dict.StartMatch();
                 std::optional<char>
                     optc    = {};
@@ -456,11 +456,11 @@ namespace imp {
             }};
         }
 
-        template<FixedString... args>
+        template<FixedAsciiString... args>
             requires (sizeof...(args) != 0)
         static Pattern<CaptTag, UserData> auto
         constexpr NegDict(const Pattern<CaptTag, UserData> auto& fn) {
-            static const Dictionary
+            static const AsciiDictionary
                 dict = { args... };
 
             return __wrapper{[fn]
@@ -472,7 +472,7 @@ namespace imp {
                         strvMatch   = m.GetStringView(stream);
                     const char*
                         lpLastMatch = nullptr;
-                    Dictionary::DictMatch
+                    AsciiDictionary::DictMatch
                         dm          = dict.StartMatch();
                     for (size_t i = 0; i < strvMatch.size(); ++i) {
                         dm  = dict.NextMatch(dm, strvMatch[i]);
@@ -502,7 +502,7 @@ namespace imp {
         constexpr CaptDict() {
             static constexpr CaptTag
                 lpCaptTags[]    = { args.capt_tag... };
-            static const Dictionary
+            static const AsciiDictionary
                 dict            = { args.capt_str... };
 
             return __wrapper{[]
@@ -511,7 +511,7 @@ namespace imp {
                     iBegin  = stream.GetPos(),
                     iEnd    = iBegin;
 
-                Dictionary::DictMatch
+                AsciiDictionary::DictMatch
                     dm      = dict.StartMatch();
                 std::optional<char>
                     optc    = {};

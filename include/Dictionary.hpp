@@ -10,9 +10,13 @@ static_assert(__cplusplus >= 202302L, "requires C++23 minimum version");
 
 
 namespace imp {
+    template<typename CharT>
     class Dictionary {
+        using string_view =
+            std::basic_string_view<CharT>;
+
         struct NodeData {
-            const char*
+            const CharT*
                 lpcSegment  = nullptr;
             uhalfptr_t
                 uLength     = 0,
@@ -20,7 +24,7 @@ namespace imp {
 
             NodeData() = default;
 
-            NodeData(std::string_view strvData, uhalfptr_t uWordID = 0) :
+            NodeData(string_view strvData, uhalfptr_t uWordID = 0) :
                 lpcSegment(strvData.data()),
                 uLength((uhalfptr_t)strvData.size()),
                 uWordID(uWordID)
@@ -31,8 +35,8 @@ namespace imp {
 
             std::pair<NodeData, NodeData>
             split(size_t uWhere) const {
-                std::string_view
-                    strvNode    = (std::string_view)*this,
+                string_view
+                    strvNode    = (string_view)*this,
                     strvPrefix  = strvNode.substr(0, uWhere),
                     strvPostfix = strvNode.substr(uWhere);
                 return {
@@ -42,7 +46,7 @@ namespace imp {
             }
 
             operator
-            std::string_view() const noexcept {
+            string_view() const noexcept {
                 return { this->lpcSegment, this->uLength };
             }
         };
@@ -119,12 +123,12 @@ namespace imp {
         };
 
         template<size_t... n>
-        Dictionary(const imp::FixedString<n>&... args) {
+        Dictionary(const imp::FixedString<CharT, n>&... args) {
             uhalfptr_t
                 uWordID = 1;
-            ([this] (std::string_view strvInsert, uhalfptr_t uWordID) {
+            ([this] (string_view strvInsert, uhalfptr_t uWordID) {
                 this->insertImpl(this->vecRoot, strvInsert, uWordID);
-            } ((std::string_view)args, uWordID++), ...);
+            } ((string_view)args, uWordID++), ...);
         }
 
         DictMatch
@@ -154,7 +158,7 @@ namespace imp {
 
     private:
         static size_t
-        commonPrefix(std::string_view strvA, std::string_view strvB) {
+        commonPrefix(string_view strvA, string_view strvB) {
             size_t
                 uLength = std::min(strvA.size(), strvB.size());
             for (size_t i = 0; i != uLength; ++i) {
@@ -178,11 +182,11 @@ namespace imp {
         }
 
         static void
-        insertImpl(Vector<Node>& vecNodes, std::string_view strvInsert, uhalfptr_t uWordID) {
+        insertImpl(Vector<Node>& vecNodes, string_view strvInsert, uhalfptr_t uWordID) {
             assert(uWordID != 0);
 
             for (Node& refNode : vecNodes) {
-                std::string_view
+                string_view
                     strvNode    = refNode.ndt;
                 size_t
                     uPrefLen    = commonPrefix(strvNode, strvInsert);
@@ -223,4 +227,16 @@ namespace imp {
         Vector<Node>
             vecRoot;
     };
+
+    using AsciiDictionary =
+        Dictionary<char>;
+
+    using UTF8Dictionary =
+        Dictionary<char8_t>;
+
+    using UTF16Dictionary =
+        Dictionary<char16_t>;
+
+    using UTF32Dictionary =
+        Dictionary<char32_t>;
 }
