@@ -179,14 +179,40 @@ namespace imp {
     inline constexpr CharSet
     BinDigit    = CharSet<U"01">{};
 
-    inline constexpr CharSet
-    Uppercase   = CharSet<U"ABCDEFGHIJKLMNOPQRSTUVWXYZ">{};
+    namespace lang {
+        namespace en {
+            inline constexpr CharSet
+            Uppercase   = CharSet<U"ABCDEFGHIJKLMNOPQRSTUVWXYZ">{};
 
-    inline constexpr CharSet
-    Lowercase   = CharSet<U"abcdefghijklmnopqrstuvwxyz">{};
+            inline constexpr CharSet
+            Lowercase   = CharSet<U"abcdefghijklmnopqrstuvwxyz">{};
 
-    inline constexpr CharSet
-    Alpha       = Uppercase + Lowercase;
+            inline constexpr CharSet
+            Alpha       = Uppercase + Lowercase;
+        }
+
+        namespace ru {
+            inline constexpr CharSet
+            Uppercase   = CharSet<U"АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ">{};
+
+            inline constexpr CharSet
+            Lowercase   = CharSet<U"абвгдеёжзийклмнопрстуфхцчшщъыьэюя">{};
+
+            inline constexpr CharSet
+            Alpha       = Uppercase + Lowercase;
+        }
+
+        // TODO: more languages
+    }
+
+    inline constexpr const auto&
+    Uppercase   = lang::en::Uppercase;
+
+    inline constexpr const auto&
+    Lowercase   = lang::en::Lowercase;
+
+    inline constexpr const auto&
+    Alpha       = lang::en::Alpha;
 
     inline constexpr CharSet
     Alnum       = Alpha + Digit;
