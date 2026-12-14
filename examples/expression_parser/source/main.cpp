@@ -53,11 +53,14 @@ namespace grammar {
         )
     ))
 
+    static constexpr auto
+    CommentDelimiter    = imp::CharSet<U"*\n">{};
+
     IMP_MAKE_RULE(inln_comment, (
         pt::Capt<{TOKTYPE_COMMENT, COMMTYPE_INLINE}> (
-            pt::Str<"/*">() >> pt::Any(pt::NegSet<"*\n">()) >> pt::Any(
+            pt::Str<"/*">() >> pt::Any(pt::NegSet<CommentDelimiter>()) >> pt::Any(
                 (pt::Fn<line_break>() | pt::LookAhead(pt::Not(pt::Str<"*/">())) >> pt::Str<"*">()) >>
-                pt::Any(pt::NegSet<"*\n">())
+                pt::Any(pt::NegSet<CommentDelimiter>())
             ) >> pt::Str<"*/">()
         )
     ))
@@ -100,11 +103,17 @@ namespace grammar {
         pt::Fn<spacing>() >> pt::Fn<call_op>()
     ))
 
+    static constexpr auto
+    TernaryTrue     = imp::CharSet<U"?">{};
+
+    static constexpr auto
+    TernaryFalse    = imp::CharSet<U"?">{};
+
     IMP_MAKE_RULE(cond_op, (
         pt::CaptGr<{TOKTYPE_TERNOP, OPTYPE_CONDOP}>(
-            pt::Set<"?">() >> pt::Fn<spacing>() >>
+            pt::Set<TernaryTrue>() >> pt::Fn<spacing>() >>
             pt::CaptGr<{TOKTYPE_EXPR, EXPRTYPE_ARG}>(pt::Fn<sub_expr>()) >>
-            pt::Fn<spacing>() >> pt::Set<":">() >> pt::Fn<spacing>() >>
+            pt::Fn<spacing>() >> pt::Set<TernaryFalse>() >> pt::Fn<spacing>() >>
             pt::CaptGr<{TOKTYPE_EXPR, EXPRTYPE_ARG}>(pt::Fn<sub_expr>())
         )
     ))
@@ -136,18 +145,24 @@ namespace grammar {
         )
     ))
 
+    static constexpr auto
+    Underscore      = imp::CharSet<U"_">{};
+
     IMP_MAKE_RULE(identifier, (
         pt::NegDict<"if", "else">(
             pt::Capt<{TOKTYPE_VALUE, VALTYPE_ID}>(
-                pt::Set<pt::Alpha + "_">() >> pt::Any(pt::Set<pt::Alnum + "_">())
+                pt::Set<pt::Alpha + Underscore>() >> pt::Any(pt::Set<pt::Alnum + Underscore>())
             )
         )
     ))
 
+    static constexpr auto
+    StrDelimiter    = imp::CharSet<U"\"\n">{};
+
     IMP_MAKE_RULE(string, (
         pt::Capt<{TOKTYPE_VALUE, VALTYPE_STR}>(
             pt::Str<"\"">() >>
-            pt::Any(pt::NegSet<"\"\n">()) >>
+            pt::Any(pt::NegSet<StrDelimiter>()) >>
             pt::Str<"\"">()
         )
     ))

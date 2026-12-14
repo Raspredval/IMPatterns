@@ -65,28 +65,40 @@ namespace grammJSON {
         pt::Str<"null">()
     )
 
+    static constexpr auto
+    StrDelimiter    = imp::CharSet<U"\"\\">{};
+
     IMP_MAKE_RULE(string,
         pt::Str<"\"">() >>
-        pt::Any(pt::NegSet<"\"\\">()) >> pt::Any(
-            pt::Fn<escseq>() >> pt::Any(pt::NegSet<"\"\\">())
+        pt::Any(pt::NegSet<StrDelimiter>()) >> pt::Any(
+            pt::Fn<escseq>() >> pt::Any(pt::NegSet<StrDelimiter>())
         ) >> pt::Str<"\"">()
     )
 
+    static constexpr auto
+    EscapeCharacter = imp::CharSet<U"/\"\\bfnrt">{};
+
     IMP_MAKE_RULE(escseq,
         pt::Str<"\\">() >> (
-            pt::Set<"/\"\\bfnrt">() |
+            pt::Set<EscapeCharacter>() |
             pt::Str<"u">() >> pt::Exactly<4>(pt::Set<pt::HexDigit>()) |
             pt::Str<"U">() >> pt::Exactly<8>(pt::Set<pt::HexDigit>())
         )
     )
 
+    static constexpr auto
+    NumSign         = imp::CharSet<U"+-">{};
+
+    static constexpr auto
+    Exponent        = imp::CharSet<U"eE">{};
+
     IMP_MAKE_RULE(number,
-        pt::Opt(pt::Set<"+-">()) >> pt::Some(pt::Set<pt::Digit>()) >>
+        pt::Opt(pt::Set<NumSign>()) >> pt::Some(pt::Set<pt::Digit>()) >>
         pt::Opt(
             pt::Str<".">() >> pt::Some(pt::Set<pt::Digit>()) >>
             pt::Opt(
-                pt::Set<"eE">() >>
-                pt::Opt(pt::Set<"+-">()) >> pt::Some(pt::Set<pt::Digit>())
+                pt::Set<Exponent>() >>
+                pt::Opt(pt::Set<NumSign>()) >> pt::Some(pt::Set<pt::Digit>())
             )
         )
     )
