@@ -64,7 +64,7 @@ namespace imp {
             return this->arrData[uIndex];
         }
 
-        const std::array<CharT, n>
+        std::array<CharT, n>
             arrData;
     };
 
