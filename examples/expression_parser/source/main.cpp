@@ -103,17 +103,11 @@ namespace grammar {
         pt::Fn<spacing>() >> pt::Fn<call_op>()
     ))
 
-    static constexpr auto
-    TernaryTrue     = imp::CharSet<U"?">{};
-
-    static constexpr auto
-    TernaryFalse    = imp::CharSet<U":">{};
-
     IMP_MAKE_RULE(cond_op, (
         pt::CaptGr<{TOKTYPE_TERNOP, OPTYPE_CONDOP}>(
-            pt::Set<TernaryTrue>() >> pt::Fn<spacing>() >>
+            pt::Str<"?">() >> pt::Fn<spacing>() >>
             pt::CaptGr<{TOKTYPE_EXPR, EXPRTYPE_ARG}>(pt::Fn<sub_expr>()) >>
-            pt::Fn<spacing>() >> pt::Set<TernaryFalse>() >> pt::Fn<spacing>() >>
+            pt::Fn<spacing>() >> pt::Str<":">() >> pt::Fn<spacing>() >>
             pt::CaptGr<{TOKTYPE_EXPR, EXPRTYPE_ARG}>(pt::Fn<sub_expr>())
         )
     ))
