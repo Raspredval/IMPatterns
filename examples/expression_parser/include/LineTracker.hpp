@@ -22,10 +22,8 @@ public:
     GetSrcPos(intptr_t iStreamPos) const {
         auto
             itBegin = this->setLines.begin(),
-            itLine  = this->setLines.upper_bound(iStreamPos);
-        assert(itLine != itBegin);
+            itLine  = this->setLines.lower_bound(iStreamPos);
 
-        itLine--;
         return {
             (itLine - itBegin) + 1,
             (iStreamPos - *itLine) + 1
@@ -33,6 +31,6 @@ public:
     }
 
 private:
-    std::flat_set<intptr_t>
+    std::flat_set<intptr_t, std::greater<intptr_t>>
         setLines;
 };
