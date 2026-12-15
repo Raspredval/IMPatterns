@@ -25,7 +25,7 @@ public:
             itLine  = this->setLines.lower_bound(iStreamPos);
 
         return {
-            (itLine - itBegin) + 1,
+            (intptr_t)this->setLines.size() - (itLine - itBegin),
             (iStreamPos - *itLine) + 1
         };
     }

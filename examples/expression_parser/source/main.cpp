@@ -107,7 +107,7 @@ namespace grammar {
     TernaryTrue     = imp::CharSet<U"?">{};
 
     static constexpr auto
-    TernaryFalse    = imp::CharSet<U"?">{};
+    TernaryFalse    = imp::CharSet<U":">{};
 
     IMP_MAKE_RULE(cond_op, (
         pt::CaptGr<{TOKTYPE_TERNOP, OPTYPE_CONDOP}>(
