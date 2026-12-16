@@ -10,11 +10,11 @@ static_assert(__cplusplus >= 202302L, "requires C++23 minimum version");
 #include "Dictionary.hpp"
 #include "FixedString.hpp"
 
-#define IMP_DECL_RULE(NAME) imp::Match NAME (imp::MemStream& s, imp::Captures<IMP_CAPTURETAG>& c, IMP_USERDATA d)
+#define IMP_DECL_RULE(NAME) imp::Match NAME (imp::MemStream<IMP_CHARTYPE>& s, imp::Captures<IMP_CAPTURETAG>& c, IMP_USERDATA d)
 #define IMP_MAKE_RULE(NAME, FN) IMP_DECL_RULE(NAME) { return (FN)(s, c, d); }
-#define IMP_DECL_HANDLER(NAME) imp::Match NAME ([[maybe_unused]] imp::MemStream& stream, [[maybe_unused]] imp::Match m, [[maybe_unused]] imp::CaptureView<IMP_CAPTURETAG> captures, [[maybe_unused]] IMP_USERDATA usr_val)
+#define IMP_DECL_HANDLER(NAME) imp::Match NAME ([[maybe_unused]] imp::MemStream<IMP_CHARTYPE>& stream, [[maybe_unused]] imp::Match m, [[maybe_unused]] imp::CaptureView<IMP_CAPTURETAG> captures, [[maybe_unused]] IMP_USERDATA usr_val)
 #define IMP_MAKE_HANDLER(NAME, DEF) IMP_DECL_HANDLER(NAME) DEF
-#define IMP_PATTERNS() imp::Patterns<IMP_CAPTURETAG, IMP_USERDATA>
+#define IMP_PATTERNS() imp::Patterns<IMP_CHARTYPE, IMP_CAPTURETAG, IMP_USERDATA>
 
 namespace imp {
     template<typename CaptTag>
@@ -35,38 +35,38 @@ namespace imp {
     using CaptureView =
         std::span<const Capture<CaptTag>>;
 
-    template<typename Fn, typename CaptTag, typename UserData>
+    template<typename Fn, typename CharT, typename CaptTag, typename UserData>
     concept Pattern =
         std::is_class_v<Fn> &&
-        std::same_as<std::invoke_result_t<const Fn, MemStream&, Captures<CaptTag>&, UserData>, Match>;
+        std::same_as<std::invoke_result_t<const Fn, MemStream<CharT>&, Captures<CaptTag>&, UserData>, Match>;
 
-    template<typename Fn, typename CaptTag, typename UserData>
+    template<typename Fn, typename CharT, typename CaptTag, typename UserData>
         concept Handler =
             std::is_class_v<Fn> &&
-            std::same_as<std::invoke_result_t<const Fn, MemStream&, Match, CaptureView<CaptTag>, UserData>, Match>;
+            std::same_as<std::invoke_result_t<const Fn, MemStream<CharT>&, Match, CaptureView<CaptTag>, UserData>, Match>;
 
     namespace __impl {
-        template<typename CaptTag>
+        template<typename CharT, typename CaptTag>
         inline void
-        RestoreState(intptr_t iOldPos, size_t uCptCnt, MemStream& stream, Captures<CaptTag>& captures) noexcept {
+        RestoreState(intptr_t iOldPos, size_t uCptCnt, MemStream<CharT>& stream, Captures<CaptTag>& captures) noexcept {
             stream.SetPos(iOldPos);
             while (captures.size() > uCptCnt)
                 captures.pop_back();
         }
 
-        template<size_t n, typename CaptTag>
+        template<typename CharT, size_t N, typename CaptTag>
         struct TaggedFixedString {
-            consteval TaggedFixedString(const char (&szData)[n], const CaptTag& tag) :
+            consteval TaggedFixedString(const CharT (&szData)[N], const CaptTag& tag) :
                 capt_str{szData}, capt_tag{tag} {}
 
-            const FixedAsciiString<n>
+            const imp::FixedString<CharT, N>
                 capt_str;
             const CaptTag
                 capt_tag;
         };
     }
 
-    template<typename CaptTag, typename UserData>
+    template<typename CharT, typename CaptTag, typename UserData>
     struct Patterns {
         static constexpr const auto&
         Digit       = imp::Digit;
@@ -105,11 +105,27 @@ namespace imp {
         using CaptureView =
             imp::CaptureView<CaptTag>;
 
+        using MemStream =
+            imp::MemStream<CharT>;
+        using MemStreamCharType =
+            typename MemStream::char_type;
+
+        template<size_t N>
+        using FixedString =
+            imp::FixedString<MemStreamCharType, N>;
+
+        template<size_t N>
+        using TaggedFixedString =
+            __impl::TaggedFixedString<MemStreamCharType, N, CaptTag>;
+
+        using Dictionary =
+            imp::Dictionary<MemStreamCharType>;
+
         template<typename Fn>
         struct __wrapper : public Fn {};
 
-        template<Pattern<CaptTag, UserData> Lhs, Pattern<CaptTag, UserData> Rhs>
-        friend Pattern<CaptTag, UserData> auto
+        template<Pattern<CharT, CaptTag, UserData> Lhs, Pattern<CharT, CaptTag, UserData> Rhs>
+        friend Pattern<CharT, CaptTag, UserData> auto
         constexpr operator>>(const __wrapper<Lhs>& lhs, const __wrapper<Rhs>& rhs) {
             return __wrapper{[tpl = std::make_tuple(lhs, rhs)]
             (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
@@ -121,8 +137,8 @@ namespace imp {
             }};
         }
 
-        template<Pattern<CaptTag, UserData> Lhs, Pattern<CaptTag, UserData> Rhs>
-        friend Pattern<CaptTag, UserData> auto
+        template<Pattern<CharT, CaptTag, UserData> Lhs, Pattern<CharT, CaptTag, UserData> Rhs>
+        friend Pattern<CharT, CaptTag, UserData> auto
         constexpr operator|(const __wrapper<Lhs>& lhs, const __wrapper<Rhs>& rhs) {
             return __wrapper{[tpl = std::make_tuple(lhs, rhs)]
             (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
@@ -141,8 +157,8 @@ namespace imp {
             }};
         }
 
-        template<Pattern<CaptTag, UserData> Lhs, Handler<CaptTag, UserData> Rhs>
-        friend Pattern<CaptTag, UserData> auto
+        template<Pattern<CharT, CaptTag, UserData> Lhs, Handler<CharT, CaptTag, UserData> Rhs>
+        friend Pattern<CharT, CaptTag, UserData> auto
         constexpr operator/(const __wrapper<Lhs>& fn, const __wrapper<Rhs>& handler) {
             return __wrapper{[tpl = std::make_tuple(fn, handler)]
             (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
@@ -157,8 +173,8 @@ namespace imp {
             }};
         }
 
-        template<FixedAsciiString strMatch>
-        static Pattern<CaptTag, UserData> auto
+        template<FixedString strMatch>
+        static Pattern<CharT, CaptTag, UserData> auto
         constexpr Str() {
             return __wrapper{[]
             (MemStream& stream, Captures&, UserData) -> Match {
@@ -175,7 +191,7 @@ namespace imp {
         }
 
         template<CharSet chset>
-        static Pattern<CaptTag, UserData> auto
+        static Pattern<CharT, CaptTag, UserData> auto
         constexpr Set() {
             return __wrapper{[]
             (MemStream& stream, Captures&, UserData) -> Match {
@@ -195,7 +211,7 @@ namespace imp {
         }
 
         template<CharSet chset>
-        static Pattern<CaptTag, UserData> auto
+        static Pattern<CharT, CaptTag, UserData> auto
         constexpr NegSet() {
             return __wrapper{[]
             (MemStream& stream, Captures&, UserData) -> Match {
@@ -214,7 +230,7 @@ namespace imp {
             }};
         }
 
-        static Pattern<CaptTag, UserData> auto
+        static Pattern<CharT, CaptTag, UserData> auto
         constexpr AnyChar() {
             return __wrapper{[]
             (MemStream& stream, Captures&, UserData) -> Match {
@@ -226,7 +242,7 @@ namespace imp {
             }};
         }
 
-        static Pattern<CaptTag, UserData> auto
+        static Pattern<CharT, CaptTag, UserData> auto
         constexpr NoChars() {
             return __wrapper{[]
             (MemStream& stream, Captures&, UserData) -> Match {
@@ -240,8 +256,8 @@ namespace imp {
 
         template<size_t n>
             requires (n > 0)
-        static Pattern<CaptTag, UserData> auto
-        constexpr UpTo(const Pattern<CaptTag, UserData> auto& fn) {
+        static Pattern<CharT, CaptTag, UserData> auto
+        constexpr UpTo(const Pattern<CharT, CaptTag, UserData> auto& fn) {
             return __wrapper{[fn]
             (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 intptr_t
@@ -266,8 +282,8 @@ namespace imp {
         }
 
         template<size_t n>
-        static Pattern<CaptTag, UserData> auto
-        constexpr AtLeast(const Pattern<CaptTag, UserData> auto& fn) {
+        static Pattern<CharT, CaptTag, UserData> auto
+        constexpr AtLeast(const Pattern<CharT, CaptTag, UserData> auto& fn) {
             return __wrapper{[fn]
             (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 intptr_t
@@ -299,8 +315,8 @@ namespace imp {
 
         template<size_t n>
             requires (n > 0)
-        static Pattern<CaptTag, UserData> auto
-        constexpr Exactly(const Pattern<CaptTag, UserData> auto& fn) {
+        static Pattern<CharT, CaptTag, UserData> auto
+        constexpr Exactly(const Pattern<CharT, CaptTag, UserData> auto& fn) {
             return __wrapper{[fn]
             (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 intptr_t
@@ -317,24 +333,24 @@ namespace imp {
             }};
         }
 
-        static Pattern<CaptTag, UserData> auto
-        constexpr Opt(const Pattern<CaptTag, UserData> auto& fn) {
+        static Pattern<CharT, CaptTag, UserData> auto
+        constexpr Opt(const Pattern<CharT, CaptTag, UserData> auto& fn) {
             return UpTo<1>(fn);
         }
 
-        static Pattern<CaptTag, UserData> auto
-        constexpr Any(const Pattern<CaptTag, UserData> auto& fn) {
+        static Pattern<CharT, CaptTag, UserData> auto
+        constexpr Any(const Pattern<CharT, CaptTag, UserData> auto& fn) {
             return AtLeast<0>(fn);
         }
 
-        static Pattern<CaptTag, UserData> auto
-        constexpr Some(const Pattern<CaptTag, UserData> auto& fn) {
+        static Pattern<CharT, CaptTag, UserData> auto
+        constexpr Some(const Pattern<CharT, CaptTag, UserData> auto& fn) {
             return AtLeast<1>(fn);
         }
 
         template<CaptTag capt_tag = {}>
-        static Pattern<CaptTag, UserData> auto
-        constexpr CaptGr(const Pattern<CaptTag, UserData> auto& fn) {
+        static Pattern<CharT, CaptTag, UserData> auto
+        constexpr CaptGr(const Pattern<CharT, CaptTag, UserData> auto& fn) {
             return __wrapper{[fn]
             (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 Captures
@@ -352,8 +368,8 @@ namespace imp {
         }
 
         template<CaptTag capt_tag = {}>
-        static Pattern<CaptTag, UserData> auto
-        constexpr CaptGr(const Pattern<CaptTag, UserData> auto& fn, const Handler<CaptTag, UserData> auto& handler) {
+        static Pattern<CharT, CaptTag, UserData> auto
+        constexpr CaptGr(const Pattern<CharT, CaptTag, UserData> auto& fn, const Handler<CharT, CaptTag, UserData> auto& handler) {
             return __wrapper{[tpl = std::make_tuple(fn, handler)]
             (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 Captures
@@ -378,8 +394,8 @@ namespace imp {
         }
 
         template<CaptTag capt_tag = {}>
-        static Pattern<CaptTag, UserData> auto
-        constexpr Capt(const Pattern<CaptTag, UserData> auto& fn) {
+        static Pattern<CharT, CaptTag, UserData> auto
+        constexpr Capt(const Pattern<CharT, CaptTag, UserData> auto& fn) {
             return __wrapper{[fn]
             (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 Match
@@ -394,8 +410,8 @@ namespace imp {
         }
 
         template<CaptTag capt_tag>
-        static Pattern<CaptTag, UserData> auto
-        CaptMerge(const Pattern<CaptTag, UserData> auto& fn) {
+        static Pattern<CharT, CaptTag, UserData> auto
+        CaptMerge(const Pattern<CharT, CaptTag, UserData> auto& fn) {
             return __wrapper{[fn]
             (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 Captures
@@ -421,9 +437,9 @@ namespace imp {
             }};
         }
 
-        template<FixedAsciiString... args>
+        template<FixedString... args>
             requires (sizeof...(args) != 0)
-        static Pattern<CaptTag, UserData> auto
+        static Pattern<CharT, CaptTag, UserData> auto
         constexpr Dict() {
             static const Dictionary
                 dict = { args... };
@@ -456,10 +472,10 @@ namespace imp {
             }};
         }
 
-        template<FixedAsciiString... args>
+        template<FixedString... args>
             requires (sizeof...(args) != 0)
-        static Pattern<CaptTag, UserData> auto
-        constexpr NegDict(const Pattern<CaptTag, UserData> auto& fn) {
+        static Pattern<CharT, CaptTag, UserData> auto
+        constexpr NegDict(const Pattern<CharT, CaptTag, UserData> auto& fn) {
             static const AsciiDictionary
                 dict = { args... };
 
@@ -492,13 +508,9 @@ namespace imp {
             }};
         }
 
-        template<size_t n>
-        using TaggedFixedString =
-            __impl::TaggedFixedString<n, CaptTag>;
-
         template<TaggedFixedString... args>
             requires (sizeof...(args) != 0)
-        static Pattern<CaptTag, UserData> auto
+        static Pattern<CharT, CaptTag, UserData> auto
         constexpr CaptDict() {
             static constexpr CaptTag
                 lpCaptTags[]    = { args.capt_tag... };
@@ -549,8 +561,8 @@ namespace imp {
             }};
         };
 
-        static Pattern<CaptTag, UserData> auto
-        constexpr LookAhead(const Pattern<CaptTag, UserData> auto& fn) {
+        static Pattern<CharT, CaptTag, UserData> auto
+        constexpr LookAhead(const Pattern<CharT, CaptTag, UserData> auto& fn) {
             return __wrapper{[fn]
             (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 intptr_t
@@ -564,8 +576,8 @@ namespace imp {
             }};
         }
 
-        static Pattern<CaptTag, UserData> auto
-        constexpr Not(const Pattern<CaptTag, UserData> auto& fn) {
+        static Pattern<CharT, CaptTag, UserData> auto
+        constexpr Not(const Pattern<CharT, CaptTag, UserData> auto& fn) {
             return [fn]
             (MemStream& stream, Captures& captures, UserData usr_val) -> Match {
                 Match
@@ -579,7 +591,7 @@ namespace imp {
             Match(*)(MemStream&, Captures&, UserData);
 
         template<CRule fn>
-        static Pattern<CaptTag, UserData> auto
+        static Pattern<CharT, CaptTag, UserData> auto
         constexpr Fn() {
             return __wrapper{[]
             (MemStream& s, Captures& g, UserData u) -> Match {
@@ -591,7 +603,7 @@ namespace imp {
             Match(*)(MemStream&, Match, CaptureView, UserData);
 
         template<CHandler fn>
-        static Handler<CaptTag, UserData> auto
+        static Handler<CharT, CaptTag, UserData> auto
         constexpr Fn() {
             return __wrapper{[]
             (MemStream& s, Match m, CaptureView c, UserData u) -> Match {
@@ -600,12 +612,12 @@ namespace imp {
         }
 
         static Match
-        constexpr Eval(const Pattern<CaptTag, UserData> auto& fn, MemStream& stream, Captures& captures, UserData usr_val = {}) {
+        constexpr Eval(const Pattern<CharT, CaptTag, UserData> auto& fn, MemStream& stream, Captures& captures, UserData usr_val = {}) {
             return fn(stream, captures, usr_val);
         }
 
         static Match
-        constexpr Eval(const Pattern<CaptTag, UserData> auto& fn, MemStream& stream, UserData usr_val = {}) {
+        constexpr Eval(const Pattern<CharT, CaptTag, UserData> auto& fn, MemStream& stream, UserData usr_val = {}) {
             Captures
                 captures;
             return Eval(fn, stream, captures, usr_val);

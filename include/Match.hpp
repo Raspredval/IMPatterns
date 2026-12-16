@@ -75,9 +75,10 @@ namespace imp {
             return this->Good();
         }
 
-        std::string_view
-        GetStringView(MemStream& stream) const noexcept {
-            std::span<const char>
+        template<__impl::CharType T>
+        std::basic_string_view<T>
+        GetStringView(MemStream<T>& stream) const noexcept {
+            typename MemStream<T>::span_type
                 spnData = stream.StreamData();
             return {
                 spnData.data() + this->iBegin,
