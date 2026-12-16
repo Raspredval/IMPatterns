@@ -5,28 +5,18 @@ static_assert(__cplusplus >= 202302L, "requires C++23 minimum version");
 #include <string_view>
 
 namespace imp {
-    namespace __impl {
-        template<typename CharT, size_t n>
-        inline std::array<CharT, n>
-        constexpr makeArray(const CharT (&szData)[n]) noexcept {
-            std::array<CharT, n>
-                arrResult;
-            for (size_t i = 0; i != n; ++i)
-                arrResult[i] = szData[i];
-
-            return arrResult;
-        }
-    }
-
-    template<typename CharT, size_t n>
-        requires (n > 1)
+    template<typename CharT, size_t N>
+        requires (N > 1)
     struct FixedString {
-        consteval FixedString(const CharT (&szData)[n]) :
-            arrData{__impl::makeArray(szData)} {}
+        consteval FixedString(const CharT (&szData)[N]) {
+            for (size_t i = 0; i != N; ++i) {
+                this->arrData[i] = szData[i];
+            }
+        }
 
         static constexpr size_t
         size() noexcept {
-            return n - 1;
+            return N - 1;
         }
 
         constexpr const CharT*
@@ -64,23 +54,7 @@ namespace imp {
             return this->arrData[uIndex];
         }
 
-        std::array<CharT, n>
+        std::array<CharT, N>
             arrData;
     };
-
-    template<size_t n>
-    using FixedAsciiString =
-        FixedString<char, n>;
-
-    template<size_t n>
-    using UTF8AsciiString =
-        FixedString<char8_t, n>;
-
-    template<size_t n>
-    using UTF16AsciiString =
-        FixedString<char16_t, n>;
-
-    template<size_t n>
-    using UTF32AsciiString =
-        FixedString<char32_t, n>;
 }
