@@ -5,6 +5,7 @@
 #include <Patterns.hpp>
 #include <MappedFile.hpp>
 
+#define IMP_CHARTYPE    char
 #define IMP_CAPTURETAG  int
 #define IMP_USERDATA    int
 using pt = IMP_PATTERNS();
@@ -126,7 +127,7 @@ int main() {
         imp::MappedFile
             mapped_file = {strvFile};
         std::span<const char>
-            file_view   = mapped_file.GetView();
+            file_view   = mapped_file.GetASCIIView();
 
         if (file_view.empty())
             throw std::runtime_error("empty file view");
@@ -136,7 +137,7 @@ int main() {
         auto
             tmStart     = std::chrono::high_resolution_clock::now();
 
-        imp::MemStream
+        pt::MemStream
             stream      = {file_view};
         imp::Match
             mResult     = pt::Eval(pt::Fn<grammJSON::eval>(), stream);

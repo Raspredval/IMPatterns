@@ -14,7 +14,7 @@ Print(int iLevel, const std::format_string<const Args&...>& strfmt, const Args&.
 }
 
 inline void
-PrintTokens(imp::MemStream& stream, imp::CaptureView<Token> tokens, const LineTracker& l, int iLevel = 0) {
+PrintTokens(imp::MemStream<char>& stream, imp::CaptureView<Token> tokens, const LineTracker& l, int iLevel = 0) {
     for (const auto& tkn : tokens) {
         std::string_view
             strvToken   = tkn.match.GetStringView(stream);

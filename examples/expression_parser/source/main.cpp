@@ -14,6 +14,7 @@ struct State {
     TypeTracker t;
 };
 
+#define IMP_CHARTYPE    char
 #define IMP_CAPTURETAG  Token
 #define IMP_USERDATA    State&
 using pt = IMP_PATTERNS();
@@ -269,14 +270,14 @@ int main() {
         imp::MappedFile
             mapped_file     = {strvFilename};
         std::span<const char>
-            file_view       = mapped_file.GetView();
+            file_view       = mapped_file.GetASCIIView();
 
         if (file_view.empty())
             throw std::runtime_error("empty file view");
 
         pt::Captures
             tokens  = {};
-        imp::MemStream
+        pt::MemStream
             stream  = {file_view};
         State
             state   = {};
