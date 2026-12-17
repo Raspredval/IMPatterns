@@ -4,7 +4,7 @@ static_assert(__cplusplus >= 202302L, "requires C++23 minimum version");
 #include <limits>
 #include <cstdint>
 
-namespace imp {
+namespace imp::__impl {
     template<std::size_t nbits>
     struct SizedTypes {};
 
