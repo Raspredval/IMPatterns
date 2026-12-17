@@ -15,15 +15,15 @@ namespace imp {
         struct NodeData {
             const CharT*
                 lpcSegment  = nullptr;
-            uhalfptr_t
+            __impl::uhalfptr_t
                 uLength     = 0,
                 uWordID     = 0;
 
             NodeData() = default;
 
-            NodeData(StringView<CharT> strvData, uhalfptr_t uWordID = 0) :
+            NodeData(StringView<CharT> strvData, __impl::uhalfptr_t uWordID = __impl::uhalfptr_max) :
                 lpcSegment(strvData.data()),
-                uLength((uhalfptr_t)strvData.size()),
+                uLength((__impl::uhalfptr_t)strvData.size()),
                 uWordID(uWordID)
             {
                 assert(!strvData.empty() && strvData.data() != nullptr);
@@ -78,7 +78,7 @@ namespace imp {
                 assert(this->lpNode);
                 const NodeData&
                     ndt = this->lpNode->ndt;
-                return (ndt.uWordID != 0);
+                return (ndt.uWordID != __impl::uhalfptr_max);
             }
 
             bool
@@ -86,10 +86,10 @@ namespace imp {
                 assert(this->lpNode);
                 const NodeData&
                     ndt = this->lpNode->ndt;
-                return (ndt.uWordID != 0) && (ndt.uLength == this->uMatchLen);
+                return (ndt.uWordID != __impl::uhalfptr_max) && (ndt.uLength == this->uMatchLen);
             }
 
-            uhalfptr_t
+            __impl::uhalfptr_t
             WordID() const noexcept {
                 assert(this->lpNode);
                 const NodeData&
@@ -121,9 +121,9 @@ namespace imp {
 
         template<size_t... n>
         Dictionary(const imp::FixedString<CharT, n>&... args) {
-            uhalfptr_t
-                uWordID = 1;
-            ([this] (StringView<CharT> strvInsert, uhalfptr_t uWordID) {
+            __impl::uhalfptr_t
+                uWordID = 0;
+            ([this] (StringView<CharT> strvInsert, __impl::uhalfptr_t uWordID) {
                 this->insertImpl(this->vecRoot, strvInsert, uWordID);
             } ((StringView<CharT>)args, uWordID++), ...);
         }
@@ -179,8 +179,8 @@ namespace imp {
         }
 
         static void
-        insertImpl(Vector<Node>& vecNodes, StringView<CharT> strvInsert, uhalfptr_t uWordID) {
-            assert(uWordID != 0);
+        insertImpl(Vector<Node>& vecNodes, StringView<CharT> strvInsert, __impl::uhalfptr_t uWordID) {
+            assert(uWordID != __impl::uhalfptr_max);
 
             for (Node& refNode : vecNodes) {
                 StringView<CharT>
