@@ -8,4 +8,5 @@ an immediate mode text-pattern recognition library, heavily inspired by LPeg, re
 - [boost.locale](https://www.boost.org/library/latest/locale/)
 
 ## examples:
-usage examples can be found in [examples](/examples).
+- [simple JSON parser/validator](/examples/json_parser/)
+- [C-like expressions parser](/examples/expression_parser/)
