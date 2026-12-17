@@ -2,7 +2,7 @@
 static_assert(__cplusplus >= 202302L, "requires C++23 minimum version");
 
 #include <array>
-#include <string_view>
+#include "StringView.hpp"
 
 namespace imp {
     template<typename CharT, size_t N>
@@ -45,7 +45,7 @@ namespace imp {
         }
 
         explicit constexpr
-        operator std::basic_string_view<CharT>() const noexcept {
+        operator StringView<CharT>() const noexcept {
             return { this->c_str(), this->size() };
         }
 
