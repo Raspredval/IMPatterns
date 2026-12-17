@@ -43,7 +43,7 @@ int main() {
 
     srand((unsigned)time(nullptr));
     std::print(uptrJSON.get(), "{{\n\t\"scores\": [\n");
-    for (size_t i = 0; i != 100'000'000; ++i) {
+    for (size_t i = 0; i != 300'000'000; ++i) {
         std::print(uptrJSON.get(), "\t\t{{ \"{} {}\": {} }},\n",
             lpPrefixes[rand() % 8], lpPostfixes[rand() % 8], rand() % 100 + 1);
     }
