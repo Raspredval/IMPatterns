@@ -18,8 +18,6 @@ namespace imp {
         concept CharType =
             __impl::any_of<T, char, char8_t, char16_t, char32_t>;
 
-        namespace utf = boost::locale::utf;
-
         template<CharType T>
         struct decoder {
             using span_type = std::span<const T>;
@@ -28,10 +26,12 @@ namespace imp {
 
             static std::optional<char_type>
             decode(span_type spnData, span_iter& itCur) noexcept {
-                std::optional<char32_t>
+                namespace utf = boost::locale::utf;
+
+                std::optional<char_type>
                     optc    = std::nullopt;
-                char32_t
-                    c       = utf::utf_traits<T>::decode(itCur, spnData.end);
+                char_type
+                    c       = utf::utf_traits<T>::decode(itCur, spnData.end());
                 if (utf::is_valid_codepoint(c))
                     optc    = c;
 
@@ -47,7 +47,7 @@ namespace imp {
 
             static std::optional<char_type>
             decode(span_type spnData, span_iter& itCur) noexcept {
-                std::optional<char>
+                std::optional<char_type>
                     optc    = std::nullopt;
                 if (itCur != spnData.end())
                     optc    = *itCur++;
@@ -68,34 +68,43 @@ namespace imp {
             spnData(spnData), itPos(spnData.begin())
         {}
 
-        inline bool
+        bool
         Bad() const noexcept {
             return this->spnData.data() == nullptr;
         }
 
-        inline
         operator bool() const noexcept {
             return !this->Bad();
         }
 
-        inline std::optional<char_type>
+        std::optional<char_type>
         Read() noexcept {
-            return __impl::decoder<T>::decode(this->spnData, this->itPos);
+            return __impl::decoder<T>::decode(
+                this->spnData, this->itPos);
         }
 
-        inline void
+        void
         SetPos(intptr_t iNewPos) noexcept {
             this->itPos = this->spnData.begin() +
-                            std::clamp<intptr_t>(
-                                iNewPos, 0, (intptr_t)this->StreamData().size());
+                std::clamp<intptr_t>(iNewPos, this->Begin(), this->End());
         }
 
-        inline intptr_t
+        intptr_t
         GetPos() const noexcept {
             return this->itPos - this->spnData.begin();
         }
 
-        inline span_type
+        intptr_t
+        Begin() const noexcept {
+            return 0;
+        }
+
+        intptr_t
+        End() const noexcept {
+            return (intptr_t)this->spnData.size();
+        }
+
+        span_type
         StreamData() const noexcept {
             return this->spnData;
         }
