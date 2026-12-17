@@ -483,10 +483,8 @@ namespace imp {
                 Match
                     m   = fn(stream, captures, usr_val);
                 if (m) {
-                    imp::StringView<CharT>
-                        strvMatch   = m.GetStringView(stream);
                     MemStream
-                        streamMatch = { strvMatch };
+                        streamMatch = { m.GetStringView(stream) };
                     intptr_t
                         iLastMatch  = -1;
 
