@@ -4,8 +4,8 @@
 an immediate mode text-pattern recognition library, heavily inspired by LPeg, reworked from classy-patterns
 
 ## depends on:
-- boost.interprocess
-- boost.locale
+- [boost.interprocess](https://www.boost.org/library/latest/interprocess/)
+- [boost.locale](https://www.boost.org/library/latest/locale/)
 
 ## examples:
 usage examples can be found in [examples](/examples).
