@@ -11,6 +11,7 @@ endif()
 
 set(LIBRARY_HEADERS
     "${CMAKE_CURRENT_SOURCE_DIR}/include/FixedString.hpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/StringView.hpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/Dictionary.hpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/SizedTypes.hpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/MappedFile.hpp"
