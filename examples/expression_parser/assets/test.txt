@@ -25,3 +25,9 @@ foo(6 < 7 ? foo() ? true : false : buz() ? false : true);
 vec = Vec2(6, 7) /* pipe *back* */ |> VecAdd(69) /* pipe *front* */ |< VecSub(420);
 // same as:
 //  vec = VecSub( VecAdd( 69, Vec2(6, 7) ), 420 )
+
+// and finally, unicode support!
+Пи          = Pi;
+Радиус      = Radius;
+Площадь     = CircleArea;
+Периметр    = CirclePerim;

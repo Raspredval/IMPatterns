@@ -1,18 +1,18 @@
 #pragma once
 #include <set>
-#include <string_view>
+#include "StringView.hpp"
 
 class TypeTracker {
 public:
     TypeTracker() :
-        setTypes{"int", "float", "bool"} {}
+        setTypes{u8"int", u8"float", u8"bool"} {}
 
     bool
-    HasType(std::string_view strvTypename) const noexcept {
+    HasType(imp::StringView<char8_t> strvTypename) const noexcept {
         return this->setTypes.contains(strvTypename);
     }
 
 private:
-    std::set<std::string_view>
+    std::set<imp::StringView<char8_t>>
         setTypes;
 };

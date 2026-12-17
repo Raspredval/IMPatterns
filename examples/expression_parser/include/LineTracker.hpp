@@ -3,6 +3,9 @@
 #include <cassert>
 #include <cstdint>
 
+#include <MemStream.hpp>
+#include <StringView.hpp>
+
 struct SrcPos {
     intptr_t
         iLn, iCol;
@@ -19,14 +22,20 @@ public:
     }
 
     SrcPos
-    GetSrcPos(intptr_t iStreamPos) const {
+    GetSrcPos(std::span<const char8_t> spnStreamData, intptr_t iCurPos) const {
         auto
             itBegin = this->setLines.begin(),
-            itLine  = this->setLines.lower_bound(iStreamPos);
+            itLine  = this->setLines.lower_bound(iCurPos);
+
+        imp::StringView<char8_t>
+            strvLn  = {
+                spnStreamData.data() + *itLine,
+                (size_t)(iCurPos - *itLine)
+            };
 
         return {
             (intptr_t)this->setLines.size() - (itLine - itBegin),
-            (iStreamPos - *itLine) + 1
+            (intptr_t)strvLn.length() + 1
         };
     }
 

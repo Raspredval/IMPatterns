@@ -14,12 +14,16 @@ Print(int iLevel, const std::format_string<const Args&...>& strfmt, const Args&.
 }
 
 inline void
-PrintTokens(imp::MemStream<char>& stream, imp::CaptureView<Token> tokens, const LineTracker& l, int iLevel = 0) {
+PrintTokens(imp::MemStream<char8_t>& stream, imp::CaptureView<Token> tokens, const LineTracker& l, int iLevel = 0) {
+    std::span<const char8_t>
+        spnStreamData   = stream.StreamData();
     for (const auto& tkn : tokens) {
+        imp::StringView<char8_t>
+            strvTokenU8 = tkn.match.GetStringView(stream);
         std::string_view
-            strvToken   = tkn.match.GetStringView(stream);
+            strvToken   = { (const char*)strvTokenU8.data(), strvTokenU8.size() };
         SrcPos
-            posToken    = l.GetSrcPos(tkn.match.Begin());
+            posToken    = l.GetSrcPos(spnStreamData, tkn.match.Begin());
 
         Print(iLevel, "ln {} col {}: ",
             posToken.iLn, posToken.iCol);
@@ -84,7 +88,7 @@ PrintTokens(imp::MemStream<char>& stream, imp::CaptureView<Token> tokens, const 
         break; case TOKTYPE_TERNOP: {
             OpType
                 iOpID   = (OpType)tkn.tag.iSubType;
-            std::print("ternary op: [[ {} ]] (opID: 0x{:02x}, precedence: {}, {}) {{\n",
+            std::print("ternary op: [[ {} ]] (opID: 0x{:02X}, precedence: {}, {}) {{\n",
                 strvToken,
                 (int)iOpID,
                 getOpPrecedence(iOpID),
@@ -99,7 +103,7 @@ PrintTokens(imp::MemStream<char>& stream, imp::CaptureView<Token> tokens, const 
         break; case TOKTYPE_BINOP: {
             OpType
                 iOpID   = (OpType)tkn.tag.iSubType;
-            std::print("binary op: [[ {} ]] (opID: 0x{:02x}, precedence: {}, {})\n",
+            std::print("binary op: [[ {} ]] (opID: 0x{:02X}, precedence: {}, {})\n",
                 strvToken,
                 (int)iOpID,
                 getOpPrecedence(iOpID),
@@ -112,7 +116,7 @@ PrintTokens(imp::MemStream<char>& stream, imp::CaptureView<Token> tokens, const 
         break; case TOKTYPE_UNOP: {
             OpType
                 iOpID   = (OpType)tkn.tag.iSubType;
-            std::print("unary op: [[ {} ]] (opID: 0x{:02x}, precedence: {}, {})",
+            std::print("unary op: [[ {} ]] (opID: 0x{:02X}, precedence: {}, {})",
                 strvToken,
                 (int)iOpID,
                 getOpPrecedence(iOpID),

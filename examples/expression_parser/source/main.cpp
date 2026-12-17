@@ -14,7 +14,7 @@ struct State {
     TypeTracker t;
 };
 
-#define IMP_CHARTYPE    char
+#define IMP_CHARTYPE    char8_t
 #define IMP_CAPTURETAG  Token
 #define IMP_USERDATA    State&
 using pt = IMP_PATTERNS();
@@ -44,7 +44,7 @@ namespace grammar {
 
     IMP_MAKE_RULE(endl_comment, (
         pt::Capt<{TOKTYPE_COMMENT, COMMTYPE_ENDLINE}>(
-            pt::Str<"//">() >> pt::Any(pt::NegSet<pt::LineBreak>())
+            pt::Str<U"//">() >> pt::Any(pt::NegSet<pt::LineBreak>())
         ) >> (pt::Fn<line_break>() | pt::NoChars())
     ))
 
@@ -59,10 +59,10 @@ namespace grammar {
 
     IMP_MAKE_RULE(inln_comment, (
         pt::Capt<{TOKTYPE_COMMENT, COMMTYPE_INLINE}> (
-            pt::Str<"/*">() >> pt::Any(pt::NegSet<CommentDelimiter>()) >> pt::Any(
-                (pt::Fn<line_break>() | pt::LookAhead(pt::Not(pt::Str<"*/">())) >> pt::Str<"*">()) >>
+            pt::Str<U"/*">() >> pt::Any(pt::NegSet<CommentDelimiter>()) >> pt::Any(
+                (pt::Fn<line_break>() | pt::LookAhead(pt::Not(pt::Str<U"*/">())) >> pt::Str<U"*">()) >>
                 pt::Any(pt::NegSet<CommentDelimiter>())
-            ) >> pt::Str<"*/">()
+            ) >> pt::Str<U"*/">()
         )
     ))
 
@@ -71,7 +71,7 @@ namespace grammar {
             pt::CaptGr<{TOKTYPE_EXPR, EXPRTYPE_FULL}>(
                 pt::Fn<sub_expr>()
             ) >> pt::Fn<spacing>()
-        ) >> pt::Str<";">() >> pt::Fn<spacing>()
+        ) >> pt::Str<U";">() >> pt::Fn<spacing>()
     ))
 
     IMP_MAKE_HANDLER(static line_break_handler, {
@@ -97,8 +97,8 @@ namespace grammar {
 
     IMP_MAKE_RULE(pipe_op, (
         pt::CaptDict<
-            { "|>", { TOKTYPE_BINOP, OPTYPE_PIPEBK }},
-            { "|<", { TOKTYPE_BINOP, OPTYPE_PIPEFR }}
+            { U"|>", { TOKTYPE_BINOP, OPTYPE_PIPEBK }},
+            { U"|<", { TOKTYPE_BINOP, OPTYPE_PIPEFR }}
         >() >> pt::Fn<spacing>() >>
         (pt::Fn<brkt_expr>() | pt::Fn<identifier>()) >>
         pt::Fn<spacing>() >> pt::Fn<call_op>()
@@ -106,22 +106,21 @@ namespace grammar {
 
     IMP_MAKE_RULE(cond_op, (
         pt::CaptGr<{TOKTYPE_TERNOP, OPTYPE_CONDOP}>(
-            pt::Str<"?">() >> pt::Fn<spacing>() >>
+            pt::Str<U"?">() >> pt::Fn<spacing>() >>
             pt::CaptGr<{TOKTYPE_EXPR, EXPRTYPE_ARG}>(pt::Fn<sub_expr>()) >>
-            pt::Fn<spacing>() >> pt::Str<":">() >> pt::Fn<spacing>() >>
+            pt::Fn<spacing>() >> pt::Str<U":">() >> pt::Fn<spacing>() >>
             pt::CaptGr<{TOKTYPE_EXPR, EXPRTYPE_ARG}>(pt::Fn<sub_expr>())
         )
     ))
 
     IMP_MAKE_RULE(operand,
-        pt::Any(
-            pt::Fn<pref_un_op>() >> pt::Fn<spacing>()) >> (
-                pt::Fn<number>()     |
-                pt::Fn<boolean>()    |
-                pt::Fn<string>()     |
-                pt::Fn<identifier>() |
-                pt::Fn<brkt_expr>()
-            ) >> pt::Any(pt::Fn<spacing>() >> pt::Fn<post_un_op>())
+        pt::Any(pt::Fn<pref_un_op>() >> pt::Fn<spacing>()) >> (
+            pt::Fn<identifier>() |
+            pt::Fn<number>()     |
+            pt::Fn<boolean>()    |
+            pt::Fn<string>()     |
+            pt::Fn<brkt_expr>()
+        ) >> pt::Any(pt::Fn<spacing>() >> pt::Fn<post_un_op>())
     )
 
     IMP_MAKE_RULE(number, (
@@ -129,25 +128,32 @@ namespace grammar {
             pt::Some(pt::Set<pt::Digit>())
         ) >> pt::Opt(
             pt::CaptMerge<{TOKTYPE_VALUE, VALTYPE_FLOAT}>(
-                pt::Str<".">() >> pt::Some(pt::Set<pt::Digit>())
+                pt::Str<U".">() >> pt::Some(pt::Set<pt::Digit>())
             )
         )
     ))
 
     IMP_MAKE_RULE(boolean, (
         pt::Capt<{TOKTYPE_VALUE, VALTYPE_BOOL}>(
-            pt::Dict<"true", "false">()
+            pt::Dict<U"true", U"false">()
         )
     ))
 
     static constexpr auto
     Underscore      = imp::CharSet<U"_">{};
 
+    static constexpr auto
+    Alpha           = imp::CharSet<U"АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ">() +
+                        imp::CharSet<U"абвгдеёжзийклмнопрстуфхцчшщъыьэюя">() +
+                            pt::Alpha;
+
+    [[maybe_unused]]
+    static constexpr auto
+    Alnum           = Alpha + pt::Digit;
+
     IMP_MAKE_RULE(identifier, (
-        pt::NegDict<"if", "else">(
-            pt::Capt<{TOKTYPE_VALUE, VALTYPE_ID}>(
-                pt::Set<pt::Alpha + Underscore>() >> pt::Any(pt::Set<pt::Alnum + Underscore>())
-            )
+        pt::Capt<{TOKTYPE_VALUE, VALTYPE_ID}>(
+            pt::Set<Alpha + Underscore>() >> pt::Any(pt::Set<Alnum + Underscore>())
         )
     ))
 
@@ -156,59 +162,59 @@ namespace grammar {
 
     IMP_MAKE_RULE(string, (
         pt::Capt<{TOKTYPE_VALUE, VALTYPE_STR}>(
-            pt::Str<"\"">() >>
+            pt::Str<U"\"">() >>
             pt::Any(pt::NegSet<StrDelimiter>()) >>
-            pt::Str<"\"">()
+            pt::Str<U"\"">()
         )
     ))
 
     IMP_MAKE_RULE(brkt_expr, (
-        pt::Str<"(">() >> pt::Fn<spacing>() >>
+        pt::Str<U"(">() >> pt::Fn<spacing>() >>
         pt::CaptGr<{TOKTYPE_EXPR, EXPRTYPE_SUB}>(pt::Fn<sub_expr>()) >>
-        pt::Fn<spacing>() >> pt::Str<")">()
+        pt::Fn<spacing>() >> pt::Str<U")">()
     ))
 
     IMP_MAKE_RULE(bin_op, (
         pt::CaptDict<
-            { "^^",  { TOKTYPE_BINOP, OPTYPE_POW      }},
-            { "*",   { TOKTYPE_BINOP, OPTYPE_MUL      }},
-            { "/",   { TOKTYPE_BINOP, OPTYPE_DIV      }},
-            { "%",   { TOKTYPE_BINOP, OPTYPE_MOD      }},
-            { "+",   { TOKTYPE_BINOP, OPTYPE_ADD      }},
-            { "-",   { TOKTYPE_BINOP, OPTYPE_SUB      }},
-            { "<",   { TOKTYPE_BINOP, OPTYPE_LESS     }},
-            { "<=",  { TOKTYPE_BINOP, OPTYPE_LESSEQ   }},
-            { ">",   { TOKTYPE_BINOP, OPTYPE_GREAT    }},
-            { ">=",  { TOKTYPE_BINOP, OPTYPE_GREATEQ  }},
-            { "==",  { TOKTYPE_BINOP, OPTYPE_EQUAL    }},
-            { "!=",  { TOKTYPE_BINOP, OPTYPE_NOTEQUAL }},
-            { "&&",  { TOKTYPE_BINOP, OPTYPE_BOOLAND  }},
-            { "||",  { TOKTYPE_BINOP, OPTYPE_BOOLOR   }},
-            { "=",   { TOKTYPE_BINOP, OPTYPE_ASSIGN   }},
-            { "+=",  { TOKTYPE_BINOP, OPTYPE_ADDASS   }},
-            { "-=",  { TOKTYPE_BINOP, OPTYPE_SUBASS   }},
-            { "*=",  { TOKTYPE_BINOP, OPTYPE_MULASS   }},
-            { "/=",  { TOKTYPE_BINOP, OPTYPE_DIVASS   }},
-            { "%=",  { TOKTYPE_BINOP, OPTYPE_MODASS   }},
-            { "^^=", { TOKTYPE_BINOP, OPTYPE_POWASS   }}
+            { U"^^",  { TOKTYPE_BINOP, OPTYPE_POW      }},
+            { U"*",   { TOKTYPE_BINOP, OPTYPE_MUL      }},
+            { U"/",   { TOKTYPE_BINOP, OPTYPE_DIV      }},
+            { U"%",   { TOKTYPE_BINOP, OPTYPE_MOD      }},
+            { U"+",   { TOKTYPE_BINOP, OPTYPE_ADD      }},
+            { U"-",   { TOKTYPE_BINOP, OPTYPE_SUB      }},
+            { U"<",   { TOKTYPE_BINOP, OPTYPE_LESS     }},
+            { U"<=",  { TOKTYPE_BINOP, OPTYPE_LESSEQ   }},
+            { U">",   { TOKTYPE_BINOP, OPTYPE_GREAT    }},
+            { U">=",  { TOKTYPE_BINOP, OPTYPE_GREATEQ  }},
+            { U"==",  { TOKTYPE_BINOP, OPTYPE_EQUAL    }},
+            { U"!=",  { TOKTYPE_BINOP, OPTYPE_NOTEQUAL }},
+            { U"&&",  { TOKTYPE_BINOP, OPTYPE_BOOLAND  }},
+            { U"||",  { TOKTYPE_BINOP, OPTYPE_BOOLOR   }},
+            { U"=",   { TOKTYPE_BINOP, OPTYPE_ASSIGN   }},
+            { U"+=",  { TOKTYPE_BINOP, OPTYPE_ADDASS   }},
+            { U"-=",  { TOKTYPE_BINOP, OPTYPE_SUBASS   }},
+            { U"*=",  { TOKTYPE_BINOP, OPTYPE_MULASS   }},
+            { U"/=",  { TOKTYPE_BINOP, OPTYPE_DIVASS   }},
+            { U"%=",  { TOKTYPE_BINOP, OPTYPE_MODASS   }},
+            { U"^^=", { TOKTYPE_BINOP, OPTYPE_POWASS   }}
         >()
     ))
 
     IMP_MAKE_RULE(pref_un_op, (
         pt::CaptDict<
-            { "++", { TOKTYPE_UNOP, OPTYPE_PREFINC  }},
-            { "--", { TOKTYPE_UNOP, OPTYPE_PREFDEC  }},
-            { "+",  { TOKTYPE_UNOP, OPTYPE_PLUS     }},
-            { "-",  { TOKTYPE_UNOP, OPTYPE_MINUS    }},
-            { "!",  { TOKTYPE_UNOP, OPTYPE_NOT      }},
-            { "*",  { TOKTYPE_UNOP, OPTYPE_DEREF    }},
-            { "&",  { TOKTYPE_UNOP, OPTYPE_ADDROF   }}
+            { U"++", { TOKTYPE_UNOP, OPTYPE_PREFINC  }},
+            { U"--", { TOKTYPE_UNOP, OPTYPE_PREFDEC  }},
+            { U"+",  { TOKTYPE_UNOP, OPTYPE_PLUS     }},
+            { U"-",  { TOKTYPE_UNOP, OPTYPE_MINUS    }},
+            { U"!",  { TOKTYPE_UNOP, OPTYPE_NOT      }},
+            { U"*",  { TOKTYPE_UNOP, OPTYPE_DEREF    }},
+            { U"&",  { TOKTYPE_UNOP, OPTYPE_ADDROF   }}
         >() | pt::Fn<cast_op>()
     ))
 
     IMP_MAKE_HANDLER(cast_op_handler, {
         if (m) {
-            std::string_view
+            imp::StringView<char8_t>
                 strvTypename    = m.GetStringView(stream);
             if (!usr_val.t.HasType(strvTypename))
                 m.Toggle();
@@ -218,42 +224,42 @@ namespace grammar {
     })
 
     IMP_MAKE_RULE(cast_op, (
-        pt::Str<"(">() >> pt::Fn<spacing>() >>
+        pt::Str<U"(">() >> pt::Fn<spacing>() >>
         pt::CaptGr<{TOKTYPE_UNOP, OPTYPE_CAST}>(
             pt::Fn<identifier>(), pt::Fn<cast_op_handler>()
-        ) >> pt::Fn<spacing>() >> pt::Str<")">()
+        ) >> pt::Fn<spacing>() >> pt::Str<U")">()
     ))
 
     IMP_MAKE_RULE(post_un_op, (
         pt::CaptDict<
-            { "++", { TOKTYPE_UNOP, OPTYPE_POSTINC  }},
-            { "--", { TOKTYPE_UNOP, OPTYPE_POSTDEC  }}
+            { U"++", { TOKTYPE_UNOP, OPTYPE_POSTINC  }},
+            { U"--", { TOKTYPE_UNOP, OPTYPE_POSTDEC  }}
         >() | pt::Fn<call_op>() | pt::Fn<index_op>()
     ))
 
     IMP_MAKE_RULE(call_op, (
         pt::CaptGr<{TOKTYPE_UNOP, OPTYPE_CALL}>(
-            pt::Str<"(">() >> pt::Fn<spacing>() >>
+            pt::Str<U"(">() >> pt::Fn<spacing>() >>
             pt::Opt(
                 pt::CaptGr<{TOKTYPE_EXPR, EXPRTYPE_ARG}>(pt::Fn<sub_expr>()) >>
                 pt::Fn<spacing>() >> pt::Any(
-                    pt::Str<",">() >> pt::Fn<spacing>() >>
+                    pt::Str<U",">() >> pt::Fn<spacing>() >>
                     pt::CaptGr<{TOKTYPE_EXPR, EXPRTYPE_ARG}>(pt::Fn<sub_expr>()) >>
                     pt::Fn<spacing>()
                 )
-            ) >> pt::Str<")">()
+            ) >> pt::Str<U")">()
         )
     ))
 
     IMP_MAKE_RULE(index_op, (
         pt::CaptGr<{TOKTYPE_UNOP, OPTYPE_INDEX}>(
-            pt::Str<"[">() >> pt::Fn<spacing>() >>
+            pt::Str<U"[">() >> pt::Fn<spacing>() >>
             pt::CaptGr<{TOKTYPE_EXPR, EXPRTYPE_ARG}>(pt::Fn<sub_expr>()) >>
             pt::Fn<spacing>() >> pt::Any(
-                pt::Str<",">() >> pt::Fn<spacing>() >>
+                pt::Str<U",">() >> pt::Fn<spacing>() >>
                 pt::CaptGr<{TOKTYPE_EXPR, EXPRTYPE_ARG}>(pt::Fn<sub_expr>()) >>
                 pt::Fn<spacing>()
-            ) >> pt::Str<"]">()
+            ) >> pt::Str<U"]">()
         )
     ))
 
@@ -269,8 +275,8 @@ int main() {
     try {
         imp::MappedFile
             mapped_file     = {strvFilename};
-        std::span<const char>
-            file_view       = mapped_file.GetASCIIView();
+        std::span<const char8_t>
+            file_view       = mapped_file.GetUTF8View();
 
         if (file_view.empty())
             throw std::runtime_error("empty file view");
@@ -284,7 +290,7 @@ int main() {
 
         if (!pt::Eval(pt::Fn<grammar::eval>(), stream, tokens, state)) {
             SrcPos
-                src_pos = state.l.GetSrcPos(stream.GetPos());
+                src_pos = state.l.GetSrcPos(stream.StreamData(), stream.GetPos());
             std::print(stderr,
                 "parser failed at: ln {} col {}\n",
                 src_pos.iLn, src_pos.iCol
