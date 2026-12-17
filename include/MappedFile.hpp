@@ -8,18 +8,17 @@ static_assert(__cplusplus >= 202302L, "requires C++23 minimum version");
 #include <boost/interprocess/mapped_region.hpp>
 
 namespace imp {
-    namespace ipc = boost::interprocess;
     class MappedFile {
     public:
         MappedFile(std::string_view strvFilename) {
             try {
-                this->mfile     = ipc::file_mapping(
-                                    strvFilename.data(), ipc::read_only);
-                ipc::offset_t
+                this->mfile     = boost::interprocess::file_mapping(
+                                    strvFilename.data(), boost::interprocess::read_only);
+                boost::interprocess::offset_t
                     iFileSize   = -1;
                 if (this->mfile.get_size(iFileSize)) {
-                    this->mview = ipc::mapped_region(
-                                    this->mfile, ipc::read_only,
+                    this->mview = boost::interprocess::mapped_region(
+                                    this->mfile, boost::interprocess::read_only,
                                     0, (size_t)iFileSize);
                 }
             } catch(const boost::exception& err) {
@@ -32,12 +31,12 @@ namespace imp {
         #ifdef _WIN32
         MappedFile(std::wstring_view strvFilename) {
             try {
-                this->mfile     = ipc::file_mapping(
-                                    strvFilename.data(), ipc::read_only);
-                ipc::offset_t
+                this->mfile     = boost::interprocess::file_mapping(
+                                    strvFilename.data(), boost::interprocess::read_only);
+                boost::interprocess::offset_t
                     iFileSize   = -1;
                 if (this->mfile.get_size(iFileSize)) {
-                    this->mview = ipc::mapped_region(
+                    this->mview = boost::interprocess::mapped_region(
                                     this->mfile, ipc::read_only,
                                     0, (size_t)iFileSize);
                 }
@@ -90,9 +89,9 @@ namespace imp {
         }
 
     private:
-        ipc::file_mapping
+        boost::interprocess::file_mapping
             mfile;
-        ipc::mapped_region
+        boost::interprocess::mapped_region
             mview;
     };
 }
