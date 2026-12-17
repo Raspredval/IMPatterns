@@ -153,7 +153,9 @@ namespace grammar {
 
     IMP_MAKE_RULE(identifier, (
         pt::Capt<{TOKTYPE_VALUE, VALTYPE_ID}>(
-            pt::Set<Alpha + Underscore>() >> pt::Any(pt::Set<Alnum + Underscore>())
+            pt::NegDict<U"if", U"else">( // add more keywords later
+                pt::Set<Alpha + Underscore>() >> pt::Any(pt::Set<Alnum + Underscore>())
+            )
         )
     ))
 
