@@ -91,10 +91,8 @@ namespace imp {
         template<size_t Lhs, size_t Rhs>
         inline consteval auto
         concatStrings(const SortedU32FixedString<Lhs>& lhs, const SortedU32FixedString<Rhs>& rhs) noexcept {
-            static constexpr size_t
-                N           = lhs.size() + rhs.size() + 1;
             char32_t
-                lpData[N]   = {};
+                lpData[lhs.size() + rhs.size() + 1] = {};
 
             size_t
                 uCurPos     = 0;
@@ -107,7 +105,7 @@ namespace imp {
             }
 
             lpData[uCurPos] = U'\0';
-            return SortedU32FixedString<N>{ lpData };
+            return SortedU32FixedString{ lpData };
         }
     }
 
@@ -179,40 +177,14 @@ namespace imp {
     inline constexpr CharSet
     BinDigit    = CharSet<U"01">{};
 
-    namespace lang {
-        namespace en {
-            inline constexpr CharSet
-            Uppercase   = CharSet<U"ABCDEFGHIJKLMNOPQRSTUVWXYZ">{};
+    inline constexpr CharSet
+    Uppercase   = CharSet<U"ABCDEFGHIJKLMNOPQRSTUVWXYZ">{};
 
-            inline constexpr CharSet
-            Lowercase   = CharSet<U"abcdefghijklmnopqrstuvwxyz">{};
+    inline constexpr CharSet
+    Lowercase   = CharSet<U"abcdefghijklmnopqrstuvwxyz">{};
 
-            inline constexpr CharSet
-            Alpha       = Uppercase + Lowercase;
-        }
-
-        namespace ru {
-            inline constexpr CharSet
-            Uppercase   = CharSet<U"АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ">{};
-
-            inline constexpr CharSet
-            Lowercase   = CharSet<U"абвгдеёжзийклмнопрстуфхцчшщъыьэюя">{};
-
-            inline constexpr CharSet
-            Alpha       = Uppercase + Lowercase;
-        }
-
-        // TODO: more languages
-    }
-
-    inline constexpr const auto&
-    Uppercase   = lang::en::Uppercase;
-
-    inline constexpr const auto&
-    Lowercase   = lang::en::Lowercase;
-
-    inline constexpr const auto&
-    Alpha       = lang::en::Alpha;
+    inline constexpr CharSet
+    Alpha       = Uppercase + Lowercase;
 
     inline constexpr CharSet
     Alnum       = Alpha + Digit;
