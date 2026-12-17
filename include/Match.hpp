@@ -3,9 +3,9 @@ static_assert(__cplusplus >= 202302L, "requires C++23 minimum version");
 
 #include <cmath>
 #include <cstdint>
-#include <string_view>
 
 #include "MemStream.hpp"
+#include "StringView.hpp"
 
 
 namespace imp {
@@ -76,7 +76,7 @@ namespace imp {
         }
 
         template<__impl::CharType T>
-        std::basic_string_view<T>
+        StringView<T>
         GetStringView(MemStream<T>& stream) const noexcept {
             typename MemStream<T>::span_type
                 spnData = stream.StreamData();
