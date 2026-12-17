@@ -295,7 +295,8 @@ int main() {
                 "parser failed at: ln {} col {}\n",
                 src_pos.iLn, src_pos.iCol
             );
-            return -1;
+
+            return EXIT_FAILURE;
         }
 
         PrintTokens(stream, tokens, state.l);
