@@ -500,10 +500,8 @@ namespace imp {
                             iLastMatch = streamMatch.GetPos();
                     }
 
-                    if (!(iLastMatch < 0)) {
-                        streamMatch.SetPos(iLastMatch);
-                        if (iLastMatch == streamMatch.End())
-                            m.Toggle();
+                    if (!(iLastMatch < 0) && iLastMatch == streamMatch.End()) {
+                        m.Toggle();
                     }
                 }
 
