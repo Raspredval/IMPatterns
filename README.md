@@ -5,6 +5,7 @@ an immediate mode text-pattern recognition library, heavily inspired by LPeg, re
 
 ## depends on:
 - boost.interprocess
+- boost.locale
 
 ## examples:
 usage examples can be found in [examples](/examples).
