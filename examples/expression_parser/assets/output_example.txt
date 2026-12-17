@@ -1,0 +1,226 @@
+ln 1 col 1: expression: [[ Pi = /* the Greek way */ 22.0 / 7 ]] {
+  ln 1 col 1: identifier: [[ Pi ]]
+  ln 1 col 4: binary op: [[ = ]] (opID: 0xA0, precedence: 10, right associable)
+  ln 1 col 6: inline comment: [[ /* the Greek way */ ]]
+  ln 1 col 26: float: [[ 22.0 ]]
+  ln 1 col 31: binary op: [[ / ]] (opID: 0x31, precedence: 3, left associable)
+  ln 1 col 33: integer: [[ 7 ]]
+}
+
+ln 1 col 37: endline comment: [[ // setting ]]
+ln 2 col 1: expression: [[ Radius = -(6.9 - (6 + 7)) ]] {
+  ln 2 col 1: identifier: [[ Radius ]]
+  ln 2 col 8: binary op: [[ = ]] (opID: 0xA0, precedence: 10, right associable)
+  ln 2 col 10: unary op: [[ - ]] (opID: 0x11, precedence: 1, right associable)
+  ln 2 col 12: sub expression: [[ 6.9 - (6 + 7) ]] {
+    ln 2 col 12: float: [[ 6.9 ]]
+    ln 2 col 16: binary op: [[ - ]] (opID: 0x41, precedence: 4, left associable)
+    ln 2 col 19: sub expression: [[ 6 + 7 ]] {
+      ln 2 col 19: integer: [[ 6 ]]
+      ln 2 col 21: binary op: [[ + ]] (opID: 0x40, precedence: 4, left associable)
+      ln 2 col 23: integer: [[ 7 ]]
+    }
+  }
+}
+
+ln 2 col 37: endline comment: [[ //   constants ]]
+ln 3 col 1: expression: [[ CircleArea  = Pi * Radius ^^ 2 ]] {
+  ln 3 col 1: identifier: [[ CircleArea ]]
+  ln 3 col 13: binary op: [[ = ]] (opID: 0xA0, precedence: 10, right associable)
+  ln 3 col 15: identifier: [[ Pi ]]
+  ln 3 col 18: binary op: [[ * ]] (opID: 0x30, precedence: 3, left associable)
+  ln 3 col 20: identifier: [[ Radius ]]
+  ln 3 col 27: binary op: [[ ^^ ]] (opID: 0x20, precedence: 2, right associable)
+  ln 3 col 30: integer: [[ 2 ]]
+}
+
+ln 3 col 37: endline comment: [[ // calculating circle area ]]
+ln 4 col 1: expression: [[ CirclePerim = 2 * Pi * Radius ]] {
+  ln 4 col 1: identifier: [[ CirclePerim ]]
+  ln 4 col 13: binary op: [[ = ]] (opID: 0xA0, precedence: 10, right associable)
+  ln 4 col 15: integer: [[ 2 ]]
+  ln 4 col 17: binary op: [[ * ]] (opID: 0x30, precedence: 3, left associable)
+  ln 4 col 19: identifier: [[ Pi ]]
+  ln 4 col 22: binary op: [[ * ]] (opID: 0x30, precedence: 3, left associable)
+  ln 4 col 24: identifier: [[ Radius ]]
+}
+
+ln 4 col 37: endline comment: [[ // calculating circle perimeter ]]
+ln 6 col 1: endline comment: [[ // this works! ]]
+ln 7 col 1: expression: [[ print(
+    "Hello World!",
+    sqrt(3 * 3 + 4 * 4),
+    (int)(float)foo()[6]++,
+    (float)(int)--foo()[7]
+) ]] {
+  ln 7 col 1: identifier: [[ print ]]
+  ln 7 col 6: unary op: [[ (
+    "Hello World!",
+    sqrt(3 * 3 + 4 * 4),
+    (int)(float)foo()[6]++,
+    (float)(int)--foo()[7]
+) ]] (opID: 0x03, precedence: 0, left associable) {
+    ln 8 col 5: argument: [[ "Hello World!" ]] {
+      ln 8 col 5: string: [[ "Hello World!" ]]
+    }
+    ln 9 col 5: argument: [[ sqrt(3 * 3 + 4 * 4) ]] {
+      ln 9 col 5: identifier: [[ sqrt ]]
+      ln 9 col 9: unary op: [[ (3 * 3 + 4 * 4) ]] (opID: 0x03, precedence: 0, left associable) {
+        ln 9 col 10: argument: [[ 3 * 3 + 4 * 4 ]] {
+          ln 9 col 10: integer: [[ 3 ]]
+          ln 9 col 12: binary op: [[ * ]] (opID: 0x30, precedence: 3, left associable)
+          ln 9 col 14: integer: [[ 3 ]]
+          ln 9 col 16: binary op: [[ + ]] (opID: 0x40, precedence: 4, left associable)
+          ln 9 col 18: integer: [[ 4 ]]
+          ln 9 col 20: binary op: [[ * ]] (opID: 0x30, precedence: 3, left associable)
+          ln 9 col 22: integer: [[ 4 ]]
+        }
+      }
+    }
+    ln 10 col 5: argument: [[ (int)(float)foo()[6]++ ]] {
+      ln 10 col 6: unary op: [[ int ]] (opID: 0x05, precedence: 0, left associable) {
+        ln 10 col 6: identifier: [[ int ]]
+      }
+      ln 10 col 11: unary op: [[ float ]] (opID: 0x05, precedence: 0, left associable) {
+        ln 10 col 11: identifier: [[ float ]]
+      }
+      ln 10 col 17: identifier: [[ foo ]]
+      ln 10 col 20: unary op: [[ () ]] (opID: 0x03, precedence: 0, left associable)
+      ln 10 col 22: unary op: [[ [6] ]] (opID: 0x04, precedence: 0, left associable) {
+        ln 10 col 23: argument: [[ 6 ]] {
+          ln 10 col 23: integer: [[ 6 ]]
+        }
+      }
+      ln 10 col 25: unary op: [[ ++ ]] (opID: 0x01, precedence: 0, left associable)
+    }
+    ln 11 col 5: argument: [[ (float)(int)--foo()[7] ]] {
+      ln 11 col 6: unary op: [[ float ]] (opID: 0x05, precedence: 0, left associable) {
+        ln 11 col 6: identifier: [[ float ]]
+      }
+      ln 11 col 13: unary op: [[ int ]] (opID: 0x05, precedence: 0, left associable) {
+        ln 11 col 13: identifier: [[ int ]]
+      }
+      ln 11 col 17: unary op: [[ -- ]] (opID: 0x14, precedence: 1, right associable)
+      ln 11 col 19: identifier: [[ foo ]]
+      ln 11 col 22: unary op: [[ () ]] (opID: 0x03, precedence: 0, left associable)
+      ln 11 col 24: unary op: [[ [7] ]] (opID: 0x04, precedence: 0, left associable) {
+        ln 11 col 25: argument: [[ 7 ]] {
+          ln 11 col 25: integer: [[ 7 ]]
+        }
+      }
+    }
+  }
+}
+
+ln 14 col 1: endline comment: [[ // this also works! ]]
+ln 15 col 1: expression: [[ foo(6 < 7 ? foo() ? true : false : buz() ? false : true) ]] {
+  ln 15 col 1: identifier: [[ foo ]]
+  ln 15 col 4: unary op: [[ (6 < 7 ? foo() ? true : false : buz() ? false : true) ]] (opID: 0x03, precedence: 0, left associable) {
+    ln 15 col 5: argument: [[ 6 < 7 ? foo() ? true : false : buz() ? false : true ]] {
+      ln 15 col 5: integer: [[ 6 ]]
+      ln 15 col 7: binary op: [[ < ]] (opID: 0x50, precedence: 5, left associable)
+      ln 15 col 9: integer: [[ 7 ]]
+      ln 15 col 11: ternary op: [[ ? foo() ? true : false : buz() ? false : true ]] (opID: 0xA7, precedence: 10, right associable) {
+        ln 15 col 13: argument: [[ foo() ? true : false ]] {
+          ln 15 col 13: identifier: [[ foo ]]
+          ln 15 col 16: unary op: [[ () ]] (opID: 0x03, precedence: 0, left associable)
+          ln 15 col 19: ternary op: [[ ? true : false ]] (opID: 0xA7, precedence: 10, right associable) {
+            ln 15 col 21: argument: [[ true ]] {
+              ln 15 col 21: identifier: [[ true ]]
+            }
+            ln 15 col 28: argument: [[ false ]] {
+              ln 15 col 28: identifier: [[ false ]]
+            }
+          }
+        }
+        ln 15 col 36: argument: [[ buz() ? false : true ]] {
+          ln 15 col 36: identifier: [[ buz ]]
+          ln 15 col 39: unary op: [[ () ]] (opID: 0x03, precedence: 0, left associable)
+          ln 15 col 42: ternary op: [[ ? false : true ]] (opID: 0xA7, precedence: 10, right associable) {
+            ln 15 col 44: argument: [[ false ]] {
+              ln 15 col 44: identifier: [[ false ]]
+            }
+            ln 15 col 52: argument: [[ true ]] {
+              ln 15 col 52: identifier: [[ true ]]
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+ln 17 col 1: endline comment: [[ // also, check the ast for this one ;) ]]
+ln 18 col 1: expression: [[ ---val ]] {
+  ln 18 col 1: unary op: [[ -- ]] (opID: 0x14, precedence: 1, right associable)
+  ln 18 col 3: unary op: [[ - ]] (opID: 0x11, precedence: 1, right associable)
+  ln 18 col 4: identifier: [[ val ]]
+}
+
+ln 18 col 9: expression: [[ - --val ]] {
+  ln 18 col 9: unary op: [[ - ]] (opID: 0x11, precedence: 1, right associable)
+  ln 18 col 11: unary op: [[ -- ]] (opID: 0x14, precedence: 1, right associable)
+  ln 18 col 13: identifier: [[ val ]]
+}
+
+ln 20 col 1: inline comment: [[ /*
+    have been cooking this feature for a while,
+      parsing rules arent clear yet, but works for now
+*/ ]]
+ln 25 col 1: expression: [[ vec = Vec2(6, 7) /* pipe *back* */ |> VecAdd(69) /* pipe *front* */ |< VecSub(420) ]] {
+  ln 25 col 1: identifier: [[ vec ]]
+  ln 25 col 5: binary op: [[ = ]] (opID: 0xA0, precedence: 10, right associable)
+  ln 25 col 7: identifier: [[ Vec2 ]]
+  ln 25 col 11: unary op: [[ (6, 7) ]] (opID: 0x03, precedence: 0, left associable) {
+    ln 25 col 12: argument: [[ 6 ]] {
+      ln 25 col 12: integer: [[ 6 ]]
+    }
+    ln 25 col 15: argument: [[ 7 ]] {
+      ln 25 col 15: integer: [[ 7 ]]
+    }
+  }
+  ln 25 col 18: inline comment: [[ /* pipe *back* */ ]]
+  ln 25 col 36: binary op: [[ |> ]] (opID: 0x90, precedence: 9, left associable)
+  ln 25 col 39: identifier: [[ VecAdd ]]
+  ln 25 col 45: unary op: [[ (69) ]] (opID: 0x03, precedence: 0, left associable) {
+    ln 25 col 46: argument: [[ 69 ]] {
+      ln 25 col 46: integer: [[ 69 ]]
+    }
+  }
+  ln 25 col 50: inline comment: [[ /* pipe *front* */ ]]
+  ln 25 col 69: binary op: [[ |< ]] (opID: 0x91, precedence: 9, left associable)
+  ln 25 col 72: identifier: [[ VecSub ]]
+  ln 25 col 78: unary op: [[ (420) ]] (opID: 0x03, precedence: 0, left associable) {
+    ln 25 col 79: argument: [[ 420 ]] {
+      ln 25 col 79: integer: [[ 420 ]]
+    }
+  }
+}
+
+ln 26 col 1: endline comment: [[ // same as: ]]
+ln 27 col 1: endline comment: [[ //  vec = VecSub( VecAdd( 69, Vec2(6, 7) ), 420 ) ]]
+ln 29 col 1: endline comment: [[ // and finally, unicode support! ]]
+ln 30 col 1: expression: [[ Пи          = Pi ]] {
+  ln 30 col 1: identifier: [[ Пи ]]
+  ln 30 col 13: binary op: [[ = ]] (opID: 0xA0, precedence: 10, right associable)
+  ln 30 col 15: identifier: [[ Pi ]]
+}
+
+ln 31 col 1: expression: [[ Радиус      = Radius ]] {
+  ln 31 col 1: identifier: [[ Радиус ]]
+  ln 31 col 13: binary op: [[ = ]] (opID: 0xA0, precedence: 10, right associable)
+  ln 31 col 15: identifier: [[ Radius ]]
+}
+
+ln 32 col 1: expression: [[ Площадь     = CircleArea ]] {
+  ln 32 col 1: identifier: [[ Площадь ]]
+  ln 32 col 13: binary op: [[ = ]] (opID: 0xA0, precedence: 10, right associable)
+  ln 32 col 15: identifier: [[ CircleArea ]]
+}
+
+ln 33 col 1: expression: [[ Периметр    = CirclePerim ]] {
+  ln 33 col 1: identifier: [[ Периметр ]]
+  ln 33 col 13: binary op: [[ = ]] (opID: 0xA0, precedence: 10, right associable)
+  ln 33 col 15: identifier: [[ CirclePerim ]]
+}
+
