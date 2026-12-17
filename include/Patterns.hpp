@@ -528,8 +528,8 @@ namespace imp {
                     dm      = dict.StartMatch();
                 std::optional<MemStreamCharType>
                     optc    = {};
-                uhalfptr_t
-                    uWordID = 0;
+                __impl::uhalfptr_t
+                    uWordID = __impl::uhalfptr_max;
                 while ((bool)(optc = stream.Read())) {
                     dm      = dict.NextMatch(dm, *optc);
                     if (!dm) {
@@ -551,9 +551,9 @@ namespace imp {
                     Match
                         mCur    = { iBegin, iEnd, true };
 
-                    assert(uWordID > 0 && uWordID <= sizeof...(args));
+                    assert(uWordID < sizeof...(args));
                     captures.emplace_back(
-                        mCur, lpCaptTags[uWordID - 1]);
+                        mCur, lpCaptTags[uWordID]);
 
                     return mCur;
                 }
