@@ -182,11 +182,16 @@ namespace imp {
                     iBegin  = stream.GetPos();
                 for (size_t i = 0; i != strMatch.size(); ++i) {
                     auto optc   = stream.Read();
-                    if (!optc || strMatch[i] != *optc)
-                        return Match(iBegin, i, false);
+                    if (!optc || strMatch[i] != *optc) {
+                        intptr_t
+                            iEnd    = stream.GetPos();
+                        return Match(iBegin, iEnd, false);
+                    }
                 }
 
-                return Match(iBegin, strMatch.size());
+                intptr_t
+                    iEnd    = stream.GetPos();
+                return Match(iBegin, iEnd);
             }};
         }
 
@@ -198,15 +203,10 @@ namespace imp {
                 intptr_t
                     iBegin  = stream.GetPos();
                 auto optc   = stream.Read();
-                if (!optc)
-                    return Match(iBegin, 0uz, false);
+                intptr_t
+                    iEnd    = stream.GetPos();
 
-                Match
-                    mCur    = Match(iBegin, 1uz, true);
-                if (!chset.contains(*optc))
-                    mCur.Toggle();
-
-                return mCur;
+                return Match(iBegin, iEnd, optc.has_value() && chset.contains(*optc));
             }};
         }
 
@@ -218,15 +218,10 @@ namespace imp {
                 intptr_t
                     iBegin  = stream.GetPos();
                 auto optc   = stream.Read();
-                if (!optc)
-                    return Match(iBegin, 0uz, false);
+                intptr_t
+                    iEnd    = stream.GetPos();
 
-                Match
-                    mCur    = Match(iBegin, 1uz, false);
-                if (!chset.contains(*optc))
-                    mCur.Toggle();
-
-                return mCur;
+                return Match(iBegin, iEnd, optc.has_value() && !chset.contains(*optc));
             }};
         }
 
@@ -236,9 +231,11 @@ namespace imp {
             (MemStream& stream, Captures&, UserData) -> Match {
                 intptr_t
                     iBegin  = stream.GetPos();
-                return ((bool)stream.Read())
-                    ? Match(iBegin, 1uz, true)
-                    : Match(iBegin, 0uz, false);
+                auto optc   = stream.Read();
+                intptr_t
+                    iEnd    = stream.GetPos();
+
+                return Match(iBegin, iEnd, optc.has_value());
             }};
         }
 
@@ -248,9 +245,11 @@ namespace imp {
             (MemStream& stream, Captures&, UserData) -> Match {
                 intptr_t
                     iBegin  = stream.GetPos();
-                return ((bool)stream.Read())
-                    ? Match(iBegin, 1uz, false)
-                    : Match(iBegin, 0uz, true);
+                auto optc   = stream.Read();
+                intptr_t
+                    iEnd    = stream.GetPos();
+
+                return Match(iBegin, iEnd, !optc.has_value());
             }};
         }
 
@@ -306,7 +305,7 @@ namespace imp {
                         break;
                     }
 
-                    mAcc    += mCur;
+                    mAcc += mCur;
                 }
 
                 return mAcc;
@@ -449,9 +448,9 @@ namespace imp {
                 intptr_t
                     iBegin  = stream.GetPos(),
                     iEnd    = iBegin;
-                AsciiDictionary::DictMatch
+                typename Dictionary::DictMatch
                     dm      = dict.StartMatch();
-                std::optional<char>
+                std::optional<MemStreamCharType>
                     optc    = {};
                 while ((bool)(optc = stream.Read())) {
                     dm      = dict.NextMatch(dm, *optc);
@@ -476,7 +475,7 @@ namespace imp {
             requires (sizeof...(args) != 0)
         static Pattern<CharT, CaptTag, UserData> auto
         constexpr NegDict(const Pattern<CharT, CaptTag, UserData> auto& fn) {
-            static const AsciiDictionary
+            static const Dictionary
                 dict = { args... };
 
             return __wrapper{[fn]
@@ -484,23 +483,27 @@ namespace imp {
                 Match
                     m   = fn(stream, captures, usr_val);
                 if (m) {
-                    std::string_view
+                    imp::StringView<CharT>
                         strvMatch   = m.GetStringView(stream);
-                    const char*
-                        lpLastMatch = nullptr;
-                    AsciiDictionary::DictMatch
+                    MemStream
+                        streamMatch = { strvMatch };
+                    intptr_t
+                        iLastMatch  = -1;
+
+                    typename Dictionary::DictMatch
                         dm          = dict.StartMatch();
-                    for (size_t i = 0; i < strvMatch.size(); ++i) {
-                        dm  = dict.NextMatch(dm, strvMatch[i]);
+                    std::optional<MemStreamCharType>
+                        optc;
+                    while ((optc = streamMatch.Read())) {
+                        dm  = dict.NextMatch(dm, *optc);
                         if (!dm)
                             return m;
                         else if (dm.AtLeafSegmentEnd())
-                            lpLastMatch = &strvMatch[i];
+                            iLastMatch = streamMatch.GetPos();
                     }
 
-                    const char*
-                        lpMatchEnd  = strvMatch.data() + strvMatch.size();
-                    if (lpLastMatch + 1 == lpMatchEnd)
+                    streamMatch.SetPos(iLastMatch);
+                    if (iLastMatch == streamMatch.End())
                         m.Toggle();
                 }
 
@@ -514,7 +517,7 @@ namespace imp {
         constexpr CaptDict() {
             static constexpr CaptTag
                 lpCaptTags[]    = { args.capt_tag... };
-            static const AsciiDictionary
+            static const Dictionary
                 dict            = { args.capt_str... };
 
             return __wrapper{[]
@@ -523,9 +526,9 @@ namespace imp {
                     iBegin  = stream.GetPos(),
                     iEnd    = iBegin;
 
-                AsciiDictionary::DictMatch
+                typename Dictionary::DictMatch
                     dm      = dict.StartMatch();
-                std::optional<char>
+                std::optional<MemStreamCharType>
                     optc    = {};
                 uhalfptr_t
                     uWordID = 0;
