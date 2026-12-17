@@ -85,8 +85,9 @@ namespace imp {
 
         void
         SetPos(intptr_t iNewPos) noexcept {
-            this->itPos = this->spnData.begin() +
-                std::clamp<intptr_t>(iNewPos, this->Begin(), this->End());
+            this->itPos = std::clamp<span_iter>(
+                            this->spnData.begin() + iNewPos,
+                            this->spnData.begin(), this->spnData.end());
         }
 
         intptr_t
