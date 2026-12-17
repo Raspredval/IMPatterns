@@ -66,7 +66,7 @@ namespace imp {
         };
     }
 
-    template<typename CharT, typename CaptTag, typename UserData>
+    template<__impl::CharType CharT, typename CaptTag, typename UserData>
     struct Patterns {
         static constexpr const auto&
         Digit       = imp::Digit;
