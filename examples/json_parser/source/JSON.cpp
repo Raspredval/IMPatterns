@@ -106,17 +106,17 @@ namespace grammJSON {
 
     IMP_MAKE_HANDLER(static eval_handler, {
         if (!m)
-                std::print(stderr, "failed to parse JSON at {}\n", stream.GetPos());
-            else
-                std::print("success\n");
-            return m;
+            std::print(stderr, "failed to parse JSON at {}\n", stream.GetPos());
+        else
+            std::print("success\n");
+        return m;
     });
 
-    IMP_MAKE_RULE(eval,
+    IMP_MAKE_RULE(eval, (
         pt::Fn<spacing>() >> pt::Opt(
             pt::Fn<value>() >> pt::Fn<spacing>()
-        ) >> pt::NoChars() / pt::Fn<eval_handler>()
-    )
+        ) >> pt::NoChars()
+    ) / pt::Fn<eval_handler>())
 }
 
 int main() {
