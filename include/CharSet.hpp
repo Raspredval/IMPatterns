@@ -53,6 +53,9 @@ namespace imp {
                 set_data    = {};
 
             for (char32_t c : strSet) {
+                if (c == U'\0')
+                    break;
+
                 if (c < 128) {
                     set_data.arrAscii[(uint64_t)c >> 6] |=
                         ((uint64_t)1 << ((uint64_t)c & 63));
@@ -70,7 +73,7 @@ namespace imp {
                                 it, CharRange{c, c + 1});
                         }
                     }
-                    else if (c) {
+                    else {
                         set_data.vecUnicode.insert(
                             it, CharRange{c, c + 1});
                     }
