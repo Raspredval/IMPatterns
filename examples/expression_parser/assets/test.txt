@@ -1,7 +1,7 @@
 Pi = /* the Greek way */ 22.0 / 7;  // setting
 Radius = -(6.9 - (6 + 7));          //   constants
 CircleArea  = Pi * Radius ^^ 2;     // calculating circle area
-CirclePerim = 2 * Pi * Radius;      // calculating circle perimeter
+CirclePerimeter = 2 * Pi * Radius;  // calculating circle perimeter
 
 // this works!
 print(
@@ -30,4 +30,4 @@ vec = Vec2(6, 7) /* pipe *back* */ |> VecAdd(69) /* pipe *front* */ |< VecSub(42
 π           = Pi;
 Радиус      = Radius;
 Площадь     = CircleArea;
-Периметр    = CirclePerim;
+Периметр    = CirclePerimeter;
