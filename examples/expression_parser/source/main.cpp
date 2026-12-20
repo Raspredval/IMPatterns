@@ -148,7 +148,7 @@ namespace grammar {
 
     static constexpr auto
     AlphaGreek      = imp::CharSet<U"ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ">() +
-                        imp::CharSet<U"αβγδεζηθικλμνξοπρςστυφχψω">();
+                        imp::CharSet<U"αβγδεζηθικλμνξοπρστυφχψω">();
 
     static constexpr auto
     AlphaLatin      = imp::CharSet<U"ABCDEFGHIJKLMNOPQRSTUVWXYZ">() +
