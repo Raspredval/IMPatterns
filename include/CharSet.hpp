@@ -52,10 +52,12 @@ namespace imp {
             SetData
                 set_data    = {};
 
-            for (char32_t c : strSet) {
-                if (c == U'\0')
-                    break;
+            StringView<char32_t>
+                strvSet     = (StringView<char32_t>)strSet;
+            if (strvSet.ends_with(U'\0'))
+                strvSet.remove_suffix(1);
 
+            for (char32_t c : strvSet) {
                 if (c < 128) {
                     set_data.arrAscii[(uint64_t)c >> 6] |=
                         ((uint64_t)1 << ((uint64_t)c & 63));
