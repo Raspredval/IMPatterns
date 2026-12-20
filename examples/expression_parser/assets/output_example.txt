@@ -35,14 +35,14 @@ ln 3 col 1: expression: [[ CircleArea  = Pi * Radius ^^ 2 ]] {
 }
 
 ln 3 col 37: endline comment: [[ // calculating circle area ]]
-ln 4 col 1: expression: [[ CirclePerim = 2 * Pi * Radius ]] {
-  ln 4 col 1: identifier: [[ CirclePerim ]]
-  ln 4 col 13: binary op: [[ = ]] (opID: 0xA0, precedence: 10, right associable)
-  ln 4 col 15: integer: [[ 2 ]]
-  ln 4 col 17: binary op: [[ * ]] (opID: 0x30, precedence: 3, left associable)
-  ln 4 col 19: identifier: [[ Pi ]]
-  ln 4 col 22: binary op: [[ * ]] (opID: 0x30, precedence: 3, left associable)
-  ln 4 col 24: identifier: [[ Radius ]]
+ln 4 col 1: expression: [[ CirclePerimeter = 2 * Pi * Radius ]] {
+  ln 4 col 1: identifier: [[ CirclePerimeter ]]
+  ln 4 col 17: binary op: [[ = ]] (opID: 0xA0, precedence: 10, right associable)
+  ln 4 col 19: integer: [[ 2 ]]
+  ln 4 col 21: binary op: [[ * ]] (opID: 0x30, precedence: 3, left associable)
+  ln 4 col 23: identifier: [[ Pi ]]
+  ln 4 col 26: binary op: [[ * ]] (opID: 0x30, precedence: 3, left associable)
+  ln 4 col 28: identifier: [[ Radius ]]
 }
 
 ln 4 col 37: endline comment: [[ // calculating circle perimeter ]]
@@ -218,9 +218,9 @@ ln 32 col 1: expression: [[ Площадь     = CircleArea ]] {
   ln 32 col 15: identifier: [[ CircleArea ]]
 }
 
-ln 33 col 1: expression: [[ Периметр    = CirclePerim ]] {
+ln 33 col 1: expression: [[ Периметр    = CirclePerimeter ]] {
   ln 33 col 1: identifier: [[ Периметр ]]
   ln 33 col 13: binary op: [[ = ]] (opID: 0xA0, precedence: 10, right associable)
-  ln 33 col 15: identifier: [[ CirclePerim ]]
+  ln 33 col 15: identifier: [[ CirclePerimeter ]]
 }
 
