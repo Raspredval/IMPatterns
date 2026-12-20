@@ -143,11 +143,20 @@ namespace grammar {
     Underscore      = imp::CharSet<U"_">{};
 
     static constexpr auto
-    Alpha           = imp::CharSet<U"АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ">() +
-                        imp::CharSet<U"абвгдеёжзийклмнопрстуфхцчшщъыьэюя">() +
-                            pt::Alpha;
+    AlphaRussian    = imp::CharSet<U"АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ">() +
+                        imp::CharSet<U"абвгдеёжзийклмнопрстуфхцчшщъыьэюя">();
 
-    [[maybe_unused]]
+    static constexpr auto
+    AlphaGreek      = imp::CharSet<U"ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ">() +
+                        imp::CharSet<U"αβγδεζηθικλμνξοπρςστυφχψω">();
+
+    static constexpr auto
+    AlphaLatin      = imp::CharSet<U"ABCDEFGHIJKLMNOPQRSTUVWXYZ">() +
+                        imp::CharSet<U"abcdefghijklmnopqrstuvwxyz">();
+
+    static constexpr auto
+    Alpha           = AlphaLatin + AlphaGreek + AlphaRussian;
+
     static constexpr auto
     Alnum           = Alpha + pt::Digit;
 

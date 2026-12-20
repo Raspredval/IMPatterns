@@ -200,8 +200,8 @@ ln 25 col 1: expression: [[ vec = Vec2(6, 7) /* pipe *back* */ |> VecAdd(69) /* 
 ln 26 col 1: endline comment: [[ // same as: ]]
 ln 27 col 1: endline comment: [[ //  vec = VecSub( VecAdd( 69, Vec2(6, 7) ), 420 ) ]]
 ln 29 col 1: endline comment: [[ // and finally, unicode support! ]]
-ln 30 col 1: expression: [[ Пи          = Pi ]] {
-  ln 30 col 1: identifier: [[ Пи ]]
+ln 30 col 1: expression: [[ π           = Pi ]] {
+  ln 30 col 1: identifier: [[ π ]]
   ln 30 col 13: binary op: [[ = ]] (opID: 0xA0, precedence: 10, right associable)
   ln 30 col 15: identifier: [[ Pi ]]
 }
