@@ -66,14 +66,8 @@ namespace imp {
                     auto
                         it  = std::ranges::lower_bound(
                                 set_data.vecUnicode, CharRange{c, c}, std::greater{});
-                    if (it != set_data.vecUnicode.end()) {
-                        if (c == it->cEnd) {
-                            it->cEnd++;
-                        }
-                        else if (c > it->cEnd) {
-                            set_data.vecUnicode.insert(
-                                it, CharRange{c, c + 1});
-                        }
+                    if (it != set_data.vecUnicode.end() && c == it->cEnd) {
+                        it->cEnd++;
                     }
                     else {
                         set_data.vecUnicode.insert(
