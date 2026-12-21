@@ -5,7 +5,6 @@ an immediate mode text-pattern recognition library, heavily inspired by LPeg, re
 
 ## depends on:
 - [boost.interprocess](https://www.boost.org/library/latest/interprocess/)
-- [boost.locale](https://www.boost.org/library/latest/locale/)
 
 ## examples:
 - [simple JSON parser/validator](/examples/json_parser/)
