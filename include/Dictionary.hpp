@@ -27,7 +27,7 @@ namespace imp {
                 uWordID(uWordID)
             {
                 assert(!strvData.empty() && strvData.data() != nullptr);
-                assert(!(strvData.size() > uhalfptr_max));
+                assert(strvData.size() <= __impl::uhalfptr_max);
             }
 
             std::pair<NodeData, NodeData>
