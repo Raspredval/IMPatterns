@@ -187,7 +187,7 @@ namespace imp {
 
             static constexpr int
             bytesPerCodepoint(char32_t c) noexcept {
-                return (1 + (c < 0x10000)) << 1;
+                return (1 + (c > 0xFFFF)) << 1;
             }
 
             static constexpr std::optional<char_type>
@@ -215,17 +215,18 @@ namespace imp {
                 if (!isHighSurrogate(c16))
                     return optc;
                 uint32_t
-                    uHigh   = c16 - 0xD800;
+                    uHigh   = (uint32_t)c16 - 0xD800;
 
                 c16         = *itCur++;
 
                 if (!isLowSurrogate(c16))
                     return optc;
                 uint32_t
-                    uLow    = c16 - 0xDC00;
+                    uLow    = (uint32_t)c16 - 0xDC00;
 
                 uint32_t
                     c32     = 0x10000 + uHigh * 0x400 + uLow;
+
 
                 if (!isValidCodepoint(c32) || bytesPerCodepoint((char32_t)c32) != iBytes)
                     return optc;
