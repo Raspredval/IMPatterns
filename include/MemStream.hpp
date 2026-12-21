@@ -32,7 +32,7 @@ namespace imp {
             using span_iter = span_type::const_iterator;
             using char_type = char;
 
-            static std::optional<char_type>
+            static constexpr std::optional<char_type>
             decode(span_type spnData, span_iter& itCur) noexcept {
                 std::optional<char_type>
                     optc    = std::nullopt;
@@ -49,7 +49,7 @@ namespace imp {
             using span_iter = span_type::const_iterator;
             using char_type = char32_t;
 
-            static std::optional<char_type>
+            static constexpr std::optional<char_type>
             decode(span_type spnData, span_iter& itCur) noexcept {
                 std::optional<char_type>
                     optc    = std::nullopt;
@@ -70,7 +70,7 @@ namespace imp {
             using span_iter = span_type::const_iterator;
             using char_type = char32_t;
 
-            static int
+            static constexpr int
             bytesPerCodepoint(char8_t c) noexcept {
                 if (c < 128)
                     return 1;
@@ -87,7 +87,7 @@ namespace imp {
                 }
             }
 
-            static int
+            static constexpr int
             bytesPerCodepoint(char32_t c) noexcept {
                 if (c < 128)
                     return 1;
@@ -99,14 +99,14 @@ namespace imp {
                     return 4;
             }
 
-            static bool
+            static constexpr bool
             isTrail(char8_t c8) noexcept {
                 uint8_t
                     c   = c8;
                 return (c & 0b1100'0000) == 0b1000'0000;
             }
 
-            static std::optional<char_type>
+            static constexpr std::optional<char_type>
             decode(span_type spnData, span_iter& itCur) noexcept {
                 std::optional<char_type>
                     optc    = std::nullopt;
@@ -165,7 +165,73 @@ namespace imp {
         };
 
         template<>
-        struct decoder<char16_t>;
+        struct decoder<char16_t> {
+            using span_type = std::span<const char16_t>;
+            using span_iter = span_type::const_iterator;
+            using char_type = char32_t;
+
+            static constexpr bool
+            isHighSurrogate(char16_t c) noexcept {
+                return c >= 0xD800 && c <= 0xDBFF;
+            }
+
+            static constexpr bool
+            isLowSurrogate(char16_t c) noexcept {
+                return c >= 0xDC00 && c <= 0xDFFF;
+            }
+
+            static constexpr int
+            bytesPerCodepoint(char16_t c) noexcept {
+                return (1 + (c >= 0xD800 && c <= 0xDFFF)) << 1;
+            }
+
+            static constexpr int
+            bytesPerCodepoint(char32_t c) noexcept {
+                return (1 + (c < 0x10000)) << 1;
+            }
+
+            static constexpr std::optional<char_type>
+            decode(span_type spnData, span_iter& itCur) noexcept {
+                std::optional<char_type>
+                    optc    = std::nullopt;
+
+                if (itCur == spnData.end())
+                    return optc;
+
+                uint16_t
+                    c16     = *itCur++;
+
+                int
+                    iBytes  = bytesPerCodepoint((char16_t)c16);
+
+                if (iBytes == 2) {
+                    optc    = (char16_t)c16;
+                    return optc;
+                }
+
+                if (itCur == spnData.end())
+                    return optc;
+
+                if (!isHighSurrogate(c16))
+                    return optc;
+                uint32_t
+                    uHigh   = c16 - 0xD800;
+
+                c16         = *itCur++;
+
+                if (!isLowSurrogate(c16))
+                    return optc;
+                uint32_t
+                    uLow    = c16 - 0xDC00;
+
+                char32_t
+                    c32     = 0x10000 + uHigh * 0x400 + uLow;
+                if (isValidCodepoint(c32))
+                    optc    = c32;
+
+                return optc;
+            }
+        };
     }
 
     template<__impl::CharType T>
