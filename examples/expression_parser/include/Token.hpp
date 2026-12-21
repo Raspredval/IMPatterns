@@ -25,7 +25,8 @@ enum ValType {
     VALTYPE_FLOAT,
     VALTYPE_BOOL,
     VALTYPE_STR,
-    VALTYPE_ID
+    VALTYPE_FULLNAME,
+    VALTYPE_SUBNAME
 };
 
 enum OpType {

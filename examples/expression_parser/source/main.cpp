@@ -33,6 +33,7 @@ namespace grammar {
     IMP_DECL_RULE(static number);
     IMP_DECL_RULE(static boolean);
     IMP_DECL_RULE(static string);
+    IMP_DECL_RULE(static named);
     IMP_DECL_RULE(static identifier);
     IMP_DECL_RULE(static sub_expr);
     IMP_DECL_RULE(static full_expr);
@@ -160,10 +161,18 @@ namespace grammar {
     static constexpr auto
     Alnum           = Alpha + pt::Digit;
 
+    IMP_MAKE_RULE(named, (
+        pt::NegDict<U"if", U"else">( // add more keywords later
+            pt::Set<Alpha + Underscore>() >> pt::Any(pt::Set<Alnum + Underscore>())
+        )
+    ))
+
     IMP_MAKE_RULE(identifier, (
-        pt::Capt<{TOKTYPE_VALUE, VALTYPE_ID}>(
-            pt::NegDict<U"if", U"else">( // add more keywords later
-                pt::Set<Alpha + Underscore>() >> pt::Any(pt::Set<Alnum + Underscore>())
+        pt::CaptGr<{TOKTYPE_VALUE, VALTYPE_FULLNAME}>(
+            pt::Capt<{TOKTYPE_VALUE, VALTYPE_SUBNAME}>(pt::Fn<named>()) >>
+            pt::Any(
+                pt::Fn<spacing>() >> pt::Str<U".">() >>
+                pt::Fn<spacing>() >> pt::Capt<{TOKTYPE_VALUE, VALTYPE_SUBNAME}>(pt::Fn<named>())
             )
         )
     ))
@@ -223,7 +232,7 @@ namespace grammar {
         >() | pt::Fn<cast_op>()
     ))
 
-    IMP_MAKE_HANDLER(cast_op_handler, {
+    IMP_MAKE_HANDLER(typecheck_handler, {
         if (m) {
             imp::StringView<char8_t>
                 strvTypename    = m.GetStringView(stream);
@@ -237,7 +246,7 @@ namespace grammar {
     IMP_MAKE_RULE(cast_op, (
         pt::Str<U"(">() >> pt::Fn<spacing>() >>
         pt::CaptGr<{TOKTYPE_UNOP, OPTYPE_CAST}>(
-            pt::Fn<identifier>(), pt::Fn<cast_op_handler>()
+            pt::Fn<identifier>(), pt::Fn<typecheck_handler>()
         ) >> pt::Fn<spacing>() >> pt::Str<U")">()
     ))
 

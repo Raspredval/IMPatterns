@@ -22,9 +22,9 @@ foo(6 < 7 ? foo() ? true : false : buz() ? false : true);
       parsing rules arent clear yet, but works for now
 */
 
-vec = Vec2(6, 7) /* pipe *back* */ |> VecAdd(69) /* pipe *front* */ |< VecSub(420);
+vec = Vec2(6, 7) /* pipe *back* */ |> Vec2.Add(69) /* pipe *front* */ |< Vec2.Sub(420);
 // same as:
-//  vec = VecSub( VecAdd( 69, Vec2(6, 7) ), 420 )
+//  vec = Vec2.Sub( Vec2.Add( 69, Vec2(6, 7) ), 420 )
 
 // and finally, unicode support!
 π           = Pi;

@@ -80,8 +80,18 @@ PrintTokens(imp::MemStream<char8_t>& stream, imp::CaptureView<Token> tokens, con
             break; case VALTYPE_STR:
                 std::print("string: [[ {} ]]\n", strvToken);
 
-            break; case VALTYPE_ID:
-                std::print("identifier: [[ {} ]]\n", strvToken);
+            break; case VALTYPE_SUBNAME:
+                std::print("subname: [[ {} ]]\n", strvToken);
+
+            break; case VALTYPE_FULLNAME: {
+                std::print("identifier: [[ {} ]]", strvToken);
+                if (!tkn.children.empty()) {
+                    std::print(" {{\n");
+                    PrintTokens(stream, tkn.children, l, iLevel + 1);
+                    Print(iLevel, "}}");
+                } std::print("\n");
+            }
+
             }
         }
 
