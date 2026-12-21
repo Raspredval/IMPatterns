@@ -4,7 +4,6 @@ static_assert(__cplusplus >= 202302L, "requires C++23 minimum version");
 #include <bit>
 #include <span>
 #include <cstdint>
-#include <cassert>
 #include <optional>
 #include <algorithm>
 
@@ -157,9 +156,10 @@ namespace imp {
                     c32     = (c32 << 6) | (c8 & 0b0011'1111);
                 }
 
-                assert(bytesPerCodepoint((char32_t)c32) == iBytes);
-                if (isValidCodepoint(c32))
-                    optc    = (char32_t)c32;
+                if (!isValidCodepoint(c32) || bytesPerCodepoint((char32_t)c32) != iBytes)
+                    return optc;
+
+                optc        = (char32_t)c32;
                 return optc;
             }
         };
@@ -224,11 +224,13 @@ namespace imp {
                 uint32_t
                     uLow    = c16 - 0xDC00;
 
-                char32_t
+                uint32_t
                     c32     = 0x10000 + uHigh * 0x400 + uLow;
-                if (isValidCodepoint(c32))
-                    optc    = c32;
 
+                if (!isValidCodepoint(c32) || bytesPerCodepoint((char32_t)c32) != iBytes)
+                    return optc;
+
+                optc        = (char32_t)c32;
                 return optc;
             }
         };
