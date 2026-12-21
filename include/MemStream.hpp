@@ -4,6 +4,7 @@ static_assert(__cplusplus >= 202302L, "requires C++23 minimum version");
 #include <bit>
 #include <span>
 #include <cstdint>
+#include <cassert>
 #include <optional>
 #include <algorithm>
 
@@ -86,6 +87,18 @@ namespace imp {
                 }
             }
 
+            static int
+            bytesPerCodepoint(char32_t c) noexcept {
+                if (c < 128)
+                    return 1;
+                if (c < 2048)
+                    return 2;
+                if (c < 65'536)
+                    return 3;
+                else
+                    return 4;
+            }
+
             static bool
             isTrail(char8_t c8) noexcept {
                 uint8_t
@@ -105,7 +118,7 @@ namespace imp {
                     c8      = *itCur++;
 
                 int
-                    iBytes  = bytesPerCodepoint(c8);
+                    iBytes  = bytesPerCodepoint((char8_t)c8);
                 if (iBytes < 0)
                     return optc;
 
@@ -144,6 +157,7 @@ namespace imp {
                     c32     = (c32 << 6) | (c8 & 0b0011'1111);
                 }
 
+                assert(bytesPerCodepoint((char32_t)c32) == iBytes);
                 if (isValidCodepoint(c32))
                     optc    = (char32_t)c32;
                 return optc;
