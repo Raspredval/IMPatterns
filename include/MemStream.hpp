@@ -1,12 +1,11 @@
 #pragma once
 static_assert(__cplusplus >= 202302L, "requires C++23 minimum version");
 
+#include <bit>
 #include <span>
 #include <cstdint>
 #include <optional>
 #include <algorithm>
-
-#include <boost/locale/utf.hpp>
 
 namespace imp {
     namespace __impl {
@@ -18,26 +17,13 @@ namespace imp {
         concept CharType =
             __impl::any_of<T, char, char8_t, char16_t, char32_t>;
 
+        inline constexpr bool
+        isValidCodepoint(char32_t c) noexcept {
+            return (c <= 0x10FFFF) && (c < 0xD800 || c > 0xDFFF);
+        }
+
         template<CharType T>
-        struct decoder {
-            using span_type = std::span<const T>;
-            using span_iter = span_type::const_iterator;
-            using char_type = char32_t;
-
-            static std::optional<char_type>
-            decode(span_type spnData, span_iter& itCur) noexcept {
-                namespace utf = boost::locale::utf;
-
-                std::optional<char_type>
-                    optc    = std::nullopt;
-                char_type
-                    c       = utf::utf_traits<T>::decode(itCur, spnData.end());
-                if (utf::is_valid_codepoint(c))
-                    optc    = c;
-
-                return optc;
-            }
-        };
+        struct decoder;
 
         template<>
         struct decoder<char> {
@@ -55,6 +41,117 @@ namespace imp {
                 return optc;
             }
         };
+
+        template<>
+        struct decoder<char32_t> {
+            using span_type = std::span<const char32_t>;
+            using span_iter = span_type::const_iterator;
+            using char_type = char32_t;
+
+            static std::optional<char_type>
+            decode(span_type spnData, span_iter& itCur) noexcept {
+                std::optional<char_type>
+                    optc    = std::nullopt;
+                if (itCur != spnData.end()) {
+                    char32_t
+                        c   = *itCur++;
+                    if (isValidCodepoint(c))
+                        optc    = c;
+                }
+
+                return optc;
+            }
+        };
+
+        template<>
+        struct decoder<char8_t> {
+            using span_type = std::span<const char8_t>;
+            using span_iter = span_type::const_iterator;
+            using char_type = char32_t;
+
+            static int
+            bytesPerCodepoint(char8_t c) noexcept {
+                if (c < 128)
+                    return 1;
+                int
+                    iLeadOnes   = std::countl_one<uint8_t>(c);
+                switch (iLeadOnes) {
+                case 2:
+                case 3:
+                case 4:
+                    return iLeadOnes;
+
+                default:
+                    return -1;
+                }
+            }
+
+            static bool
+            isTrail(char8_t c8) noexcept {
+                uint8_t
+                    c   = c8;
+                return (c & 0b1100'0000) == 0b1000'0000;
+            }
+
+            static std::optional<char_type>
+            decode(span_type spnData, span_iter& itCur) noexcept {
+                std::optional<char_type>
+                    optc    = std::nullopt;
+
+                if (itCur == spnData.end())
+                    return optc;
+
+                uint8_t
+                    c8      = *itCur++;
+
+                int
+                    iBytes  = bytesPerCodepoint(c8);
+                if (iBytes < 0)
+                    return optc;
+
+                if (iBytes == 1) {
+                    optc    = (char32_t)c8;
+                    return optc;
+                }
+
+                uint32_t
+                    c32     = c8 & ((1 << (7 - iBytes)) - 1);
+                switch (iBytes) {
+                case 4:
+                    if (itCur == spnData.end())
+                        return optc;
+                    c8      = *itCur++;
+                    if (!isTrail(c8))
+                        return optc;
+                    c32     = (c32 << 6) | (c8 & 0b0011'1111);
+                    [[fallthrough]];
+
+                case 3:
+                    if (itCur == spnData.end())
+                        return optc;
+                    c8      = *itCur++;
+                    if (!isTrail(c8))
+                        return optc;
+                    c32     = (c32 << 6) | (c8 & 0b0011'1111);
+                    [[fallthrough]];
+
+                case 2:
+                    if (itCur == spnData.end())
+                        return optc;
+                    c8      = *itCur++;
+                    if (!isTrail(c8))
+                        return optc;
+                    c32     = (c32 << 6) | (c8 & 0b0011'1111);
+                }
+
+                if (isValidCodepoint(c32))
+                    optc    = (char32_t)c32;
+                return optc;
+            }
+        };
+
+        template<>
+        struct decoder<char16_t>;
     }
 
     template<__impl::CharType T>
