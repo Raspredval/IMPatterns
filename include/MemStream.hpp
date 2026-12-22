@@ -209,6 +209,9 @@ namespace imp {
 
                 uint16_t
                     c16     = (uint16_t)*itCur++;
+                if constexpr (std::endian::native != std::endian::little) {
+                    c16     = (uint16_t)((c16 >> 8) | (c16 << 8));
+                }
 
                 int
                     iBytes  = bytesPerCodepoint((char16_t)c16);
@@ -227,6 +230,9 @@ namespace imp {
                     uHigh   = (uint32_t)c16 - 0xD800;
 
                 c16         = (uint16_t)*itCur++;
+                if constexpr (std::endian::native != std::endian::little) {
+                    c16     = (uint16_t)((c16 >> 8) | (c16 << 8));
+                }
 
                 if (!isLowSurrogate(c16))
                     return optc;
@@ -282,7 +288,9 @@ namespace imp {
 
                 uint16_t
                     c16     = (uint16_t)*itCur++;
-                c16         = (uint16_t)((c16 >> 8) | (c16 << 8));
+                if constexpr (std::endian::native != std::endian::big) {
+                    c16     = (uint16_t)((c16 >> 8) | (c16 << 8));
+                }
 
                 int
                     iBytes  = bytesPerCodepoint((char16_t)c16);
@@ -301,7 +309,9 @@ namespace imp {
                     uHigh   = (uint32_t)c16 - 0xD800;
 
                 c16         = (uint16_t)*itCur++;
-                c16         = (uint16_t)((c16 >> 8) | (c16 << 8));
+                if constexpr (std::endian::native != std::endian::big) {
+                    c16     = (uint16_t)((c16 >> 8) | (c16 << 8));
+                }
 
                 if (!isLowSurrogate(c16))
                     return optc;
@@ -321,8 +331,12 @@ namespace imp {
         };
 
         template<>
-        struct decoder<char16_t> :
-            public decoder<char16le_t>{};
+        struct decoder<char16_t> : public
+            std::conditional_t<
+                std::endian::native == std::endian::little,
+                decoder<char16le_t>,
+                decoder<char16be_t>
+            >{};
     }
 
     template<CharType T>
