@@ -51,3 +51,4 @@ endif()
 
 add_subdirectory("examples/json_parser/")
 add_subdirectory("examples/expression_parser")
+add_subdirectory("examples/unicode_and_endianness")
