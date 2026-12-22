@@ -37,7 +37,7 @@ namespace imp {
                     iFileSize   = -1;
                 if (this->mfile.get_size(iFileSize)) {
                     this->mview = boost::interprocess::mapped_region(
-                                    this->mfile, ipc::read_only,
+                                    this->mfile, boost::interprocess::read_only,
                                     0, (size_t)iFileSize);
                 }
             } catch(const boost::exception& err) {
