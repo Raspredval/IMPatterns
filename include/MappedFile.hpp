@@ -73,6 +73,38 @@ namespace imp {
         }
 
         std::span<const char16_t>
+        GetUTF16LEView() const noexcept {
+            std::u16string_view
+                spnData = {
+                    (const char16_t*)this->mview.get_address(),
+                    this->mview.get_size() / sizeof(char16_t)
+                };
+
+            if (spnData.starts_with(0xFEFF))
+                spnData.remove_prefix(1);
+            else
+                spnData = {};
+
+            return spnData;
+        }
+
+        std::span<const char16_t>
+        GetUTF16BEView() const noexcept {
+            std::u16string_view
+                spnData = {
+                    (const char16_t*)this->mview.get_address(),
+                    this->mview.get_size() / sizeof(char16_t)
+                };
+
+            if (spnData.starts_with(0xFFFE))
+                spnData.remove_prefix(1);
+            else
+                spnData = {};
+
+            return spnData;
+        }
+
+        std::span<const char16_t>
         GetUTF16View() const noexcept {
             return {
                 (const char16_t*)this->mview.get_address(),
