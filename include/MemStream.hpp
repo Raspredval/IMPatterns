@@ -12,11 +12,16 @@ namespace imp {
         template<typename T, typename... Args>
         concept any_of =
             (std::same_as<T, Args> || ...);
+    }
 
-        template<typename T>
-        concept CharType =
-            __impl::any_of<T, char, char8_t, char16_t, char32_t>;
+    enum class char16le_t : char16_t;
+    enum class char16be_t : char16_t;
 
+    template<typename T>
+    concept CharType =
+        __impl::any_of<T, char, char8_t, char16_t, char16le_t, char16be_t, char32_t>;
+
+    namespace __impl {
         inline constexpr bool
         isValidCodepoint(char32_t c) noexcept {
             return (c <= 0x10FFFF) && (c < 0xD800 || c > 0xDFFF);
@@ -27,7 +32,8 @@ namespace imp {
 
         template<>
         struct decoder<char> {
-            using span_type = std::span<const char>;
+            using data_type = char;
+            using span_type = std::span<const data_type>;
             using span_iter = span_type::const_iterator;
             using char_type = char;
 
@@ -44,7 +50,8 @@ namespace imp {
 
         template<>
         struct decoder<char32_t> {
-            using span_type = std::span<const char32_t>;
+            using data_type = char32_t;
+            using span_type = std::span<const data_type>;
             using span_iter = span_type::const_iterator;
             using char_type = char32_t;
 
@@ -65,7 +72,8 @@ namespace imp {
 
         template<>
         struct decoder<char8_t> {
-            using span_type = std::span<const char8_t>;
+            using data_type = char8_t;
+            using span_type = std::span<const data_type>;
             using span_iter = span_type::const_iterator;
             using char_type = char32_t;
 
@@ -165,8 +173,9 @@ namespace imp {
         };
 
         template<>
-        struct decoder<char16_t> {
-            using span_type = std::span<const char16_t>;
+        struct decoder<char16le_t> {
+            using data_type = char16_t;
+            using span_type = std::span<const data_type>;
             using span_iter = span_type::const_iterator;
             using char_type = char32_t;
 
@@ -199,7 +208,7 @@ namespace imp {
                     return optc;
 
                 uint16_t
-                    c16     = *itCur++;
+                    c16     = (uint16_t)*itCur++;
 
                 int
                     iBytes  = bytesPerCodepoint((char16_t)c16);
@@ -217,7 +226,7 @@ namespace imp {
                 uint32_t
                     uHigh   = (uint32_t)c16 - 0xD800;
 
-                c16         = *itCur++;
+                c16         = (uint16_t)*itCur++;
 
                 if (!isLowSurrogate(c16))
                     return optc;
@@ -235,11 +244,91 @@ namespace imp {
                 return optc;
             }
         };
+
+        template<>
+        struct decoder<char16be_t> {
+            using data_type = char16_t;
+            using span_type = std::span<const data_type>;
+            using span_iter = span_type::const_iterator;
+            using char_type = char32_t;
+
+            static constexpr bool
+            isHighSurrogate(char16_t c) noexcept {
+                return c >= 0xD800 && c <= 0xDBFF;
+            }
+
+            static constexpr bool
+            isLowSurrogate(char16_t c) noexcept {
+                return c >= 0xDC00 && c <= 0xDFFF;
+            }
+
+            static constexpr int
+            bytesPerCodepoint(char16_t c) noexcept {
+                return (1 + (c >= 0xD800 && c <= 0xDFFF)) << 1;
+            }
+
+            static constexpr int
+            bytesPerCodepoint(char32_t c) noexcept {
+                return (1 + (c > 0xFFFF)) << 1;
+            }
+
+            static constexpr std::optional<char_type>
+            decode(span_type spnData, span_iter& itCur) noexcept {
+                std::optional<char_type>
+                    optc    = std::nullopt;
+
+                if (itCur == spnData.end())
+                    return optc;
+
+                uint16_t
+                    c16     = (uint16_t)*itCur++;
+                c16         = (uint16_t)((c16 >> 8) | (c16 << 8));
+
+                int
+                    iBytes  = bytesPerCodepoint((char16_t)c16);
+
+                if (iBytes == 2) {
+                    optc    = (char16_t)c16;
+                    return optc;
+                }
+
+                if (itCur == spnData.end())
+                    return optc;
+
+                if (!isHighSurrogate(c16))
+                    return optc;
+                uint32_t
+                    uHigh   = (uint32_t)c16 - 0xD800;
+
+                c16         = (uint16_t)*itCur++;
+                c16         = (uint16_t)((c16 >> 8) | (c16 << 8));
+
+                if (!isLowSurrogate(c16))
+                    return optc;
+                uint32_t
+                    uLow    = (uint32_t)c16 - 0xDC00;
+
+                uint32_t
+                    c32     = 0x10000 + uHigh * 0x400 + uLow;
+
+
+                if (!isValidCodepoint(c32) || bytesPerCodepoint((char32_t)c32) != iBytes)
+                    return optc;
+
+                optc        = (char32_t)c32;
+                return optc;
+            }
+        };
+
+        template<>
+        struct decoder<char16_t> :
+            public decoder<char16le_t>{};
     }
 
-    template<__impl::CharType T>
+    template<CharType T>
     class MemStream {
     public:
+        using data_type = __impl::decoder<T>::data_type;
         using span_type = __impl::decoder<T>::span_type;
         using span_iter = __impl::decoder<T>::span_iter;
         using char_type = __impl::decoder<T>::char_type;
