@@ -73,91 +73,11 @@ namespace imp {
         }
 
         std::span<const char16_t>
-        GetUTF16LEView() const noexcept {
-            static constexpr char16_t
-                LE_BOM  = (std::endian::native == std::endian::little)
-                    ? u'\uFEFF' : std::byteswap(u'\uFEFF');
-
-            std::u16string_view
-                strvData = {
-                    (const char16_t*)this->mview.get_address(),
-                    this->mview.get_size() / sizeof(char16_t)
-                };
-
-            if (strvData.starts_with(LE_BOM))
-                strvData.remove_prefix(1);
-            else
-                strvData = {};
-
-            return strvData;
-        }
-
-        std::span<const char16_t>
-        GetUTF16BEView() const noexcept {
-            static constexpr char16_t
-                BE_BOM  = (std::endian::native == std::endian::big)
-                    ? u'\uFEFF' : std::byteswap(u'\uFEFF');
-
-            std::u16string_view
-                strvData = {
-                    (const char16_t*)this->mview.get_address(),
-                    this->mview.get_size() / sizeof(char16_t)
-                };
-
-            if (strvData.starts_with(BE_BOM))
-                strvData.remove_prefix(1);
-            else
-                strvData = {};
-
-            return strvData;
-        }
-
-        std::span<const char16_t>
         GetUTF16View() const noexcept {
             return {
                 (const char16_t*)this->mview.get_address(),
                 this->mview.get_size() / sizeof(char16_t)
             };
-        }
-
-        std::span<const char32_t>
-        GetUTF32LEView() const noexcept {
-            static constexpr char32_t
-                LE_BOM  = (std::endian::native == std::endian::little)
-                    ? U'\uFEFF' : std::byteswap(U'\uFEFF');
-
-            std::u32string_view
-                strvData = {
-                    (const char32_t*)this->mview.get_address(),
-                    this->mview.get_size() / sizeof(char32_t)
-                };
-
-            if (strvData.starts_with(LE_BOM))
-                strvData.remove_prefix(1);
-            else
-                strvData = {};
-
-            return strvData;
-        }
-
-        std::span<const char32_t>
-        GetUTF32BEView() const noexcept {
-            static constexpr char32_t
-                BE_BOM  = (std::endian::native == std::endian::big)
-                    ? U'\uFEFF' : std::byteswap(U'\uFEFF');
-
-            std::u32string_view
-                strvData = {
-                    (const char32_t*)this->mview.get_address(),
-                    this->mview.get_size() / sizeof(char32_t)
-                };
-
-            if (strvData.starts_with(BE_BOM))
-                strvData.remove_prefix(1);
-            else
-                strvData = {};
-
-            return strvData;
         }
 
         std::span<const char32_t>
