@@ -75,8 +75,8 @@ namespace imp {
             return this->Good();
         }
 
-        template<__impl::CharType T>
-        StringView<T>
+        template<CharType T>
+        StringView<typename MemStream<T>::data_type>
         GetStringView(MemStream<T>& stream) const noexcept {
             typename MemStream<T>::span_type
                 spnData = stream.StreamData();
