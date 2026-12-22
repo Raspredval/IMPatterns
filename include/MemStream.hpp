@@ -451,75 +451,124 @@ namespace imp {
             >{};
     }
 
+    namespace __impl {
+        template<CharType T>
+        class MemStream {
+        public:
+            using data_type = __impl::decoder<T>::data_type;
+            using span_type = __impl::decoder<T>::span_type;
+            using span_iter = __impl::decoder<T>::span_iter;
+            using char_type = __impl::decoder<T>::char_type;
+
+            MemStream(span_type spnData) :
+                spnData(spnData), itPos(spnData.begin())
+            {}
+
+            bool
+            Bad() const noexcept {
+                return this->spnData.data() == nullptr;
+            }
+
+            operator bool() const noexcept {
+                return !this->Bad();
+            }
+
+            std::optional<char_type>
+            Read() noexcept {
+                return __impl::decoder<T>::decode(
+                    this->spnData, this->itPos);
+            }
+
+            void
+            SetPos(intptr_t iNewPos) noexcept {
+                this->itPos = std::clamp<span_iter>(
+                                this->spnData.begin() + iNewPos,
+                                this->spnData.begin(), this->spnData.end());
+            }
+
+            intptr_t
+            GetPos() const noexcept {
+                return this->itPos - this->spnData.begin();
+            }
+
+            intptr_t
+            Begin() const noexcept {
+                return 0;
+            }
+
+            intptr_t
+            End() const noexcept {
+                return (intptr_t)this->spnData.size();
+            }
+
+            span_type
+            StreamData() const noexcept {
+                return this->spnData;
+            }
+
+        protected:
+            MemStream() = default;
+
+            span_type
+                spnData;
+            span_iter
+                itPos;
+        };
+    }
+
     template<CharType T>
-    class MemStream {
+    class MemStream : public __impl::MemStream<T> {
     public:
-        using data_type = __impl::decoder<T>::data_type;
-        using span_type = __impl::decoder<T>::span_type;
-        using span_iter = __impl::decoder<T>::span_iter;
-        using char_type = __impl::decoder<T>::char_type;
-
-        MemStream(span_type spnData) :
-            spnData(spnData), itPos(spnData.begin())
-        {}
-
-        bool
-        Bad() const noexcept {
-            return this->spnData.data() == nullptr;
-        }
-
-        operator bool() const noexcept {
-            return !this->Bad();
-        }
-
-        std::optional<char_type>
-        Read() noexcept {
-            return __impl::decoder<T>::decode(
-                this->spnData, this->itPos);
-        }
-
-        void
-        SetPos(intptr_t iNewPos) noexcept {
-            this->itPos = std::clamp<span_iter>(
-                            this->spnData.begin() + iNewPos,
-                            this->spnData.begin(), this->spnData.end());
-        }
-
-        intptr_t
-        GetPos() const noexcept {
-            return this->itPos - this->spnData.begin();
-        }
-
-        intptr_t
-        Begin() const noexcept {
-            return 0;
-        }
-
-        intptr_t
-        End() const noexcept {
-            return (intptr_t)this->spnData.size();
-        }
-
-        span_type
-        StreamData() const noexcept {
-            return this->spnData;
-        }
-
-    private:
-        span_type
-            spnData;
-        span_iter
-            itPos;
+        using __impl::MemStream<T>::MemStream;
     };
 
     template<>
-    class MemStream<char16bom_t> {
+    class MemStream<char16le_t> : public __impl::MemStream<char16le_t> {
     public:
-        using data_type = __impl::decoder<char16bom_t>::data_type;
-        using span_type = __impl::decoder<char16bom_t>::span_type;
-        using span_iter = __impl::decoder<char16bom_t>::span_iter;
-        using char_type = __impl::decoder<char16bom_t>::char_type;
+        MemStream(span_type spnData, bool bCheckBOM = false) {
+            static constexpr char16_t
+                LE_BOM  = (std::endian::native == std::endian::little)
+                    ? u'\uFEFF' : std::byteswap(u'\uFEFF');
 
+            imp::StringView<char16_t>
+                strvData    = { spnData.data(), spnData.size() };
+            if (bCheckBOM) {
+                if (strvData.starts_with(LE_BOM))
+                    strvData.remove_prefix(1);
+                else
+                    strvData    = {};
+            }
+
+            this->spnData   = strvData;
+            this->itPos     = this->spnData.begin();
+        }
+    };
+
+    template<>
+    class MemStream<char16be_t> : public __impl::MemStream<char16be_t> {
+    public:
+        MemStream(span_type spnData, bool bCheckBOM = false) {
+            static constexpr char16_t
+                BE_BOM  = (std::endian::native == std::endian::big)
+                    ? u'\uFEFF' : std::byteswap(u'\uFEFF');
+
+            imp::StringView<char16_t>
+                strvData    = { spnData.data(), spnData.size() };
+            if (bCheckBOM) {
+                if (strvData.starts_with(BE_BOM))
+                    strvData.remove_prefix(1);
+                else
+                    strvData    = {};
+            }
+
+            this->spnData   = strvData;
+            this->itPos     = this->spnData.begin();
+        }
+    };
+
+    template<>
+    class MemStream<char16bom_t> : public __impl::MemStream<char16bom_t> {
+    public:
         MemStream(span_type spnData) {
             static constexpr char16_t
                 LE_BOM  = (std::endian::native == std::endian::little)
@@ -546,65 +595,69 @@ namespace imp {
             this->itPos     = this->spnData.begin();
         }
 
-        bool
-        Bad() const noexcept {
-            return this->spnData.data() == nullptr;
-        }
-
-        operator bool() const noexcept {
-            return !this->Bad();
-        }
-
         std::optional<char_type>
         Read() noexcept {
             return __impl::decoder<char16bom_t>::decode(
                 this->spnData, this->itPos, this->endianness);
         }
 
-        void
-        SetPos(intptr_t iNewPos) noexcept {
-            this->itPos = std::clamp<span_iter>(
-                            this->spnData.begin() + iNewPos,
-                            this->spnData.begin(), this->spnData.end());
-        }
-
-        intptr_t
-        GetPos() const noexcept {
-            return this->itPos - this->spnData.begin();
-        }
-
-        intptr_t
-        Begin() const noexcept {
-            return 0;
-        }
-
-        intptr_t
-        End() const noexcept {
-            return (intptr_t)this->spnData.size();
-        }
-
-        span_type
-        StreamData() const noexcept {
-            return this->spnData;
+        std::endian
+        Endianness() const noexcept {
+            return this->endianness;
         }
 
     private:
-        span_type
-            spnData;
-        span_iter
-            itPos;
         std::endian
             endianness;
     };
 
     template<>
-    class MemStream<char32bom_t> {
+    class MemStream<char32le_t> : public __impl::MemStream<char32le_t> {
     public:
-        using data_type = __impl::decoder<char32bom_t>::data_type;
-        using span_type = __impl::decoder<char32bom_t>::span_type;
-        using span_iter = __impl::decoder<char32bom_t>::span_iter;
-        using char_type = __impl::decoder<char32bom_t>::char_type;
+        MemStream(span_type spnData, bool bCheckBOM = false) {
+            static constexpr char32_t
+                LE_BOM  = (std::endian::native == std::endian::little)
+                    ? U'\uFEFF' : std::byteswap(U'\uFEFF');
 
+            imp::StringView<char32_t>
+                strvData    = { spnData.data(), spnData.size() };
+            if (bCheckBOM) {
+                if (strvData.starts_with(LE_BOM))
+                    strvData.remove_prefix(1);
+                else
+                    strvData    = {};
+            }
+
+            this->spnData   = strvData;
+            this->itPos     = this->spnData.begin();
+        }
+    };
+
+    template<>
+    class MemStream<char32be_t> : public __impl::MemStream<char32be_t> {
+    public:
+        MemStream(span_type spnData, bool bCheckBOM = false) {
+            static constexpr char32_t
+                BE_BOM  = (std::endian::native == std::endian::big)
+                    ? U'\uFEFF' : std::byteswap(U'\uFEFF');
+
+            imp::StringView<char32_t>
+                strvData    = { spnData.data(), spnData.size() };
+            if (bCheckBOM) {
+                if (strvData.starts_with(BE_BOM))
+                    strvData.remove_prefix(1);
+                else
+                    strvData    = {};
+            }
+
+            this->spnData   = strvData;
+            this->itPos     = this->spnData.begin();
+        }
+    };
+
+    template<>
+    class MemStream<char32bom_t> : public __impl::MemStream<char32bom_t> {
+    public:
         MemStream(span_type spnData) {
             static constexpr char32_t
                 LE_BOM  = (std::endian::native == std::endian::little)
@@ -631,53 +684,18 @@ namespace imp {
             this->itPos     = this->spnData.begin();
         }
 
-        bool
-        Bad() const noexcept {
-            return this->spnData.data() == nullptr;
-        }
-
-        operator bool() const noexcept {
-            return !this->Bad();
-        }
-
         std::optional<char_type>
         Read() noexcept {
             return __impl::decoder<char32bom_t>::decode(
                 this->spnData, this->itPos, this->endianness);
         }
 
-        void
-        SetPos(intptr_t iNewPos) noexcept {
-            this->itPos = std::clamp<span_iter>(
-                            this->spnData.begin() + iNewPos,
-                            this->spnData.begin(), this->spnData.end());
-        }
-
-        intptr_t
-        GetPos() const noexcept {
-            return this->itPos - this->spnData.begin();
-        }
-
-        intptr_t
-        Begin() const noexcept {
-            return 0;
-        }
-
-        intptr_t
-        End() const noexcept {
-            return (intptr_t)this->spnData.size();
-        }
-
-        span_type
-        StreamData() const noexcept {
-            return this->spnData;
+        std::endian
+        Endianness() const noexcept {
+            return this->endianness;
         }
 
     private:
-        span_type
-            spnData;
-        span_iter
-            itPos;
         std::endian
             endianness;
     };
