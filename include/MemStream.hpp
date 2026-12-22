@@ -16,10 +16,12 @@ namespace imp {
 
     enum class char16le_t : char16_t;
     enum class char16be_t : char16_t;
+    enum class char32le_t : char32_t;
+    enum class char32be_t : char32_t;
 
     template<typename T>
     concept CharType =
-        __impl::any_of<T, char, char8_t, char16_t, char16le_t, char16be_t, char32_t>;
+        __impl::any_of<T, char, char8_t, char16_t, char16le_t, char16be_t, char32_t, char32le_t, char32be_t>;
 
     namespace __impl {
         inline constexpr bool
@@ -43,28 +45,6 @@ namespace imp {
                     optc    = std::nullopt;
                 if (itCur != spnData.end())
                     optc    = *itCur++;
-
-                return optc;
-            }
-        };
-
-        template<>
-        struct decoder<char32_t> {
-            using data_type = char32_t;
-            using span_type = std::span<const data_type>;
-            using span_iter = span_type::const_iterator;
-            using char_type = char32_t;
-
-            static constexpr std::optional<char_type>
-            decode(span_type spnData, span_iter& itCur) noexcept {
-                std::optional<char_type>
-                    optc    = std::nullopt;
-                if (itCur != spnData.end()) {
-                    char32_t
-                        c   = *itCur++;
-                    if (isValidCodepoint(c))
-                        optc    = c;
-                }
 
                 return optc;
             }
@@ -210,7 +190,7 @@ namespace imp {
                 uint16_t
                     c16     = (uint16_t)*itCur++;
                 if constexpr (std::endian::native != std::endian::little) {
-                    c16     = (uint16_t)((c16 >> 8) | (c16 << 8));
+                    c16     = std::byteswap(c16);
                 }
 
                 int
@@ -231,7 +211,7 @@ namespace imp {
 
                 c16         = (uint16_t)*itCur++;
                 if constexpr (std::endian::native != std::endian::little) {
-                    c16     = (uint16_t)((c16 >> 8) | (c16 << 8));
+                    c16     = std::byteswap(c16);
                 }
 
                 if (!isLowSurrogate(c16))
@@ -336,6 +316,66 @@ namespace imp {
                 std::endian::native == std::endian::little,
                 decoder<char16le_t>,
                 decoder<char16be_t>
+            >{};
+
+        template<>
+        struct decoder<char32le_t> {
+            using data_type = char32_t;
+            using span_type = std::span<const data_type>;
+            using span_iter = span_type::const_iterator;
+            using char_type = char32_t;
+
+            static constexpr std::optional<char_type>
+            decode(span_type spnData, span_iter& itCur) noexcept {
+                std::optional<char_type>
+                    optc    = std::nullopt;
+                if (itCur != spnData.end()) {
+                    char32_t
+                        c   = *itCur++;
+                    if constexpr (std::endian::native != std::endian::little) {
+                        c   = std::byteswap(c);
+                    }
+
+                    if (isValidCodepoint(c))
+                        optc    = c;
+                }
+
+                return optc;
+            }
+        };
+
+        template<>
+        struct decoder<char32be_t> {
+            using data_type = char32_t;
+            using span_type = std::span<const data_type>;
+            using span_iter = span_type::const_iterator;
+            using char_type = char32_t;
+
+            static constexpr std::optional<char_type>
+            decode(span_type spnData, span_iter& itCur) noexcept {
+                std::optional<char_type>
+                    optc    = std::nullopt;
+                if (itCur != spnData.end()) {
+                    char32_t
+                        c   = *itCur++;
+                    if constexpr (std::endian::native != std::endian::big) {
+                        c   = std::byteswap(c);
+                    }
+
+                    if (isValidCodepoint(c))
+                        optc    = c;
+                }
+
+                return optc;
+            }
+        };
+
+        template<>
+        struct decoder<char32_t> : public
+            std::conditional_t<
+                std::endian::native == std::endian::little,
+                decoder<char32le_t>,
+                decoder<char32be_t>
             >{};
     }
 
