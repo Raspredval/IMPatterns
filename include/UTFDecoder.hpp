@@ -364,6 +364,8 @@ namespace imp {
                 using decoder_impl  =
                     std::conditional_t<std::endian::native == std::endian::little,
                         decoder<char16le_t>, decoder<char16be_t>>;
+                static_assert(std::same_as<
+                    std::underlying_type_t<decoder_impl::data_type>, char16_t>);
                 return decoder_impl::decode(
                     (decoder_impl::iter_type&)itCur,
                     (decoder_impl::iter_type)itEnd);
@@ -456,6 +458,8 @@ namespace imp {
                 using decoder_impl  =
                     std::conditional_t<std::endian::native == std::endian::little,
                         decoder<char32le_t>, decoder<char32be_t>>;
+                static_assert(std::same_as<
+                    std::underlying_type_t<decoder_impl::data_type>, char32_t>);
                 return decoder_impl::decode(
                     (decoder_impl::iter_type&)itCur,
                     (decoder_impl::iter_type)itEnd);
