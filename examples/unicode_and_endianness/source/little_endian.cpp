@@ -16,21 +16,24 @@ namespace grammar {
 }
 
 int main() {
-    imp::MappedFile
-        fileInput   = {"./assets/sample_utf16_le.txt"};
+    try {
+        imp::MappedFile
+            fileInput   = {"./assets/sample_utf16_le.txt"};
 
-    pt::MemStream
-        stream      = { fileInput.GetUTF16View(), true };
-    if (!stream) {
-        std::print(stderr, "invalid utf16-le sample\n");
+        pt::MemStream
+            stream      = { fileInput.GetView<imp::char16le_t>(), true };
+        if (!stream)
+            throw std::runtime_error("invalid utf16-le sample");
+
+        if (!pt::Eval(pt::Fn<grammar::eval>(), stream)) {
+            throw std::runtime_error(
+                std::format("parser failed at {}\n", stream.GetPos()));
+        }
+
+        std::print("success\n");
+        return EXIT_SUCCESS;
+    } catch (const std::exception& err) {
+        std::print(stderr, "error: {}\n", err.what());
         return EXIT_FAILURE;
     }
-
-    if (!pt::Eval(pt::Fn<grammar::eval>(), stream)) {
-        std::print(stderr, "parser failed at {}\n", stream.GetPos());
-        return EXIT_FAILURE;
-    }
-
-    std::print("success\n");
-    return EXIT_SUCCESS;
 }

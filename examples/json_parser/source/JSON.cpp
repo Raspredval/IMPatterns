@@ -127,7 +127,7 @@ int main() {
         imp::MappedFile
             mapped_file = {strvFile};
         std::span<const char>
-            file_view   = mapped_file.GetASCIIView();
+            file_view   = mapped_file.GetView<char>();
 
         if (file_view.empty())
             throw std::runtime_error("empty file view");

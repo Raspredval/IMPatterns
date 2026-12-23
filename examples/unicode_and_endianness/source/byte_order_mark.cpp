@@ -15,37 +15,41 @@ namespace grammar {
     ))
 }
 
-int main() {
-    static constexpr std::string_view
-        lpSamples[] = {
-            "./assets/sample_utf16_be.txt",
-            "./assets/sample_utf16_le.txt"
-        };
-
-    srand((unsigned)time(nullptr));
+static void
+tryEvalFile(std::string_view strvFilename) {
     imp::MappedFile
-        fileInput   = {lpSamples[rand() % 2]};
+        fileInput   = {strvFilename};
 
     pt::MemStream
-        stream      = { fileInput.GetUTF16View() };
-    if (!stream) {
-        std::print(stderr, "invalid utf16-bom sample\n");
-        return EXIT_FAILURE;
-    }
+        stream      = { fileInput.GetView<imp::char16bom_t>() };
+    if (!stream)
+        throw std::runtime_error("invalid utf16-bom sample");
 
     switch (stream.Endianness()) {
     break; case std::endian::little:
-        std::print("little-endian\n");
+        std::print("little-endian:\n");
 
     break; case std::endian::big:
-        std::print("big-endian\n");
+        std::print("big-endian:\n");
     }
 
     if (!pt::Eval(pt::Fn<grammar::eval>(), stream)) {
-        std::print(stderr, "parser failed at {}\n", stream.GetPos());
-        return EXIT_FAILURE;
+        throw std::runtime_error(
+            std::format("parser failed at {}", stream.GetPos()));
     }
 
-    std::print("success\n");
-    return EXIT_SUCCESS;
+    std::print("\tok\n");
+}
+
+int main() {
+    try {
+        tryEvalFile("./assets/sample_utf16_be.txt");
+        tryEvalFile("./assets/sample_utf16_le.txt");
+
+        std::print("success\n");
+        return EXIT_SUCCESS;
+    } catch (const std::exception& err) {
+        std::print(stderr, "error: {}\n", err.what());
+        return EXIT_FAILURE;
+    }
 }

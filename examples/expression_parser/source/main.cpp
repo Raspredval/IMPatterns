@@ -296,7 +296,7 @@ int main() {
         imp::MappedFile
             mapped_file     = {strvFilename};
         std::span<const char8_t>
-            file_view       = mapped_file.GetUTF8View();
+            file_view       = mapped_file.GetView<char8_t>();
 
         if (file_view.empty())
             throw std::runtime_error("empty file view");
