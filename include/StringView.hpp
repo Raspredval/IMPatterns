@@ -5,7 +5,7 @@ static_assert(__cplusplus >= 202302L, "requires C++23 minimum version");
 #include "UTFDecoder.hpp"
 
 namespace imp {
-    template<typename CharT>
+    template<CharType CharT>
         requires (__impl::not_any_of<CharT, char16bom_t, char32bom_t>)
     class StringView :
         private std::basic_string_view<CharT>
