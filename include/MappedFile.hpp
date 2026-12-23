@@ -7,6 +7,8 @@ static_assert(__cplusplus >= 202302L, "requires C++23 minimum version");
 #include <boost/interprocess/file_mapping.hpp>
 #include <boost/interprocess/mapped_region.hpp>
 
+#include "UTFDecoder.hpp"
+
 namespace imp {
     class MappedFile {
     public:
@@ -48,43 +50,12 @@ namespace imp {
         }
         #endif
 
-        std::span<const std::byte>
+        template<CharType T>
+        std::span<const T>
         GetView() const noexcept {
             return {
-                (const std::byte*)this->mview.get_address(),
-                this->mview.get_size()
-            };
-        }
-
-        std::span<const char>
-        GetASCIIView() const noexcept {
-            return {
-                (const char*)this->mview.get_address(),
-                this->mview.get_size()
-            };
-        }
-
-        std::span<const char8_t>
-        GetUTF8View() const noexcept {
-            return {
-                (const char8_t*)this->mview.get_address(),
-                this->mview.get_size()
-            };
-        }
-
-        std::span<const char16_t>
-        GetUTF16View() const noexcept {
-            return {
-                (const char16_t*)this->mview.get_address(),
-                this->mview.get_size() / sizeof(char16_t)
-            };
-        }
-
-        std::span<const char32_t>
-        GetUTF32View() const noexcept {
-            return {
-                (const char32_t*)this->mview.get_address(),
-                this->mview.get_size() / sizeof(char32_t)
+                (const T*)this->mview.get_address(),
+                this->mview.get_size() / sizeof(T)
             };
         }
 
