@@ -2,10 +2,11 @@
 static_assert(__cplusplus >= 202302L, "requires C++23 minimum version");
 
 #include <string_view>
-#include <boost/locale/utf.hpp>
+#include "UTFDecoder.hpp"
 
 namespace imp {
     template<typename CharT>
+        requires (__impl::not_any_of<CharT, char16bom_t, char32bom_t>)
     class StringView :
         private std::basic_string_view<CharT>
     {
@@ -73,20 +74,19 @@ namespace imp {
         StringView(std::basic_string_view<CharT> strv) :
             std::basic_string_view<CharT>{strv} {};
 
-        constexpr size_t
+        constexpr intptr_t
         length() const noexcept {
-            namespace utf =
-                boost::locale::utf;
-
             auto
                 itCur   = this->begin();
-            size_t
-                uLength = 0;
-            while (utf::is_valid_codepoint(utf::utf_traits<CharT>::decode(itCur, this->end()))) {
-                uLength++;
+            intptr_t
+                iLength = 0;
+            while (itCur != this->end()) {
+                if (!__impl::decoder<CharT>::decode(itCur, this->end()))
+                    return -1;
+                iLength++;
             }
 
-            return uLength;
+            return iLength;
         }
 
         constexpr StringView
