@@ -76,12 +76,10 @@ namespace imp {
         }
 
         template<CharType T>
-        StringView<typename MemStream<T>::data_type>
+        StringView<T>
         GetStringView(MemStream<T>& stream) const noexcept {
-            typename MemStream<T>::span_type
-                spnData = stream.StreamData();
             return {
-                spnData.data() + this->iBegin,
+                stream.StreamData().data() + this->iBegin,
                 this->uLength
             };
         }
