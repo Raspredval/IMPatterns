@@ -14,6 +14,7 @@ set(LIBRARY_HEADERS
     "${CMAKE_CURRENT_SOURCE_DIR}/include/StringView.hpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/Dictionary.hpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/SizedTypes.hpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/UTFDecoder.hpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/MappedFile.hpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/MemStream.hpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/Patterns.hpp"
