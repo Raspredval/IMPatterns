@@ -195,7 +195,7 @@ namespace imp {
             }};
         }
 
-        template<CharSet chset>
+        template<__impl::CharSet chset>
         static Pattern<CharT, CaptTag, UserData> auto
         constexpr Set() {
             return __wrapper{[]
@@ -210,7 +210,7 @@ namespace imp {
             }};
         }
 
-        template<CharSet chset>
+        template<__impl::CharSet chset>
         static Pattern<CharT, CaptTag, UserData> auto
         constexpr NegSet() {
             return __wrapper{[]
