@@ -22,8 +22,11 @@ namespace grammJSON {
     IMP_DECL_RULE(static escseq);
     IMP_DECL_RULE(static number);
 
+    static constexpr auto
+    SpaceOrLineBreak    = imp::Concat<pt::Space, pt::LineBreak>();
+
     IMP_MAKE_RULE(spacing,
-        pt::Any(pt::Set<pt::Space + pt::LineBreak>())
+        pt::Any(pt::Set<SpaceOrLineBreak>())
     )
 
     IMP_MAKE_RULE(object,
@@ -67,7 +70,7 @@ namespace grammJSON {
     )
 
     static constexpr auto
-    StrDelimiter    = imp::CharSet<U"\"\\">{};
+    StrDelimiter    = imp::CharSet<U"\"\\">();
 
     IMP_MAKE_RULE(string,
         pt::Str<"\"">() >>
@@ -77,7 +80,7 @@ namespace grammJSON {
     )
 
     static constexpr auto
-    EscapeCharacter = imp::CharSet<U"/\"\\bfnrt">{};
+    EscapeCharacter = imp::CharSet<U"/\"\\bfnrt">();
 
     IMP_MAKE_RULE(escseq,
         pt::Str<"\\">() >> (
@@ -88,10 +91,10 @@ namespace grammJSON {
     )
 
     static constexpr auto
-    NumSign         = imp::CharSet<U"+-">{};
+    NumSign         = imp::CharSet<U"+-">();
 
     static constexpr auto
-    Exponent        = imp::CharSet<U"eE">{};
+    Exponent        = imp::CharSet<U"eE">();
 
     IMP_MAKE_RULE(number,
         pt::Opt(pt::Set<NumSign>()) >> pt::Some(pt::Set<pt::Digit>()) >>

@@ -56,7 +56,7 @@ namespace grammar {
     ))
 
     static constexpr auto
-    CommentDelimiter    = imp::CharSet<U"*\n">{};
+    CommentDelimiter    = imp::CharSet<U"*\n">();
 
     IMP_MAKE_RULE(inln_comment, (
         pt::Capt<{TOKTYPE_COMMENT, COMMTYPE_INLINE}> (
@@ -141,29 +141,26 @@ namespace grammar {
     ))
 
     static constexpr auto
-    Underscore      = imp::CharSet<U"_">{};
+    Underscore      = imp::CharSet<U"_">();
 
     static constexpr auto
-    AlphaRussian    = imp::CharSet<U"АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ">() +
-                        imp::CharSet<U"абвгдеёжзийклмнопрстуфхцчшщъыьэюя">();
+    AlphaRussian    = imp::CharRanges<{U'А', U'Я'}, {U'а', U'я'}>();
 
     static constexpr auto
-    AlphaGreek      = imp::CharSet<U"ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ">() +
-                        imp::CharSet<U"αβγδεζηθικλμνξοπρστυφχψω">();
+    AlphaGreek      = imp::CharRanges<{U'Α', U'Ω'}, {U'α', U'ω'}>();
 
     static constexpr auto
-    AlphaLatin      = imp::CharSet<U"ABCDEFGHIJKLMNOPQRSTUVWXYZ">() +
-                        imp::CharSet<U"abcdefghijklmnopqrstuvwxyz">();
+    AlphaLatin      = imp::CharRanges<{'a', 'z'}, {'A', 'Z'}>();
 
     static constexpr auto
-    Alpha           = AlphaLatin + AlphaGreek + AlphaRussian;
+    IDFirst         = imp::Concat<AlphaLatin, AlphaGreek, AlphaRussian, Underscore>();
 
     static constexpr auto
-    Alnum           = Alpha + pt::Digit;
+    IDRest          = imp::Concat<IDFirst, pt::Digit>();
 
     IMP_MAKE_RULE(named, (
         pt::NegDict<U"if", U"else">( // add more keywords later
-            pt::Set<Alpha + Underscore>() >> pt::Any(pt::Set<Alnum + Underscore>())
+            pt::Set<IDFirst>() >> pt::Any(pt::Set<IDRest>())
         )
     ))
 
@@ -178,7 +175,7 @@ namespace grammar {
     ))
 
     static constexpr auto
-    StrDelimiter    = imp::CharSet<U"\"\n">{};
+    StrDelimiter    = imp::CharSet<U"\"\n">();
 
     IMP_MAKE_RULE(string, (
         pt::Capt<{TOKTYPE_VALUE, VALTYPE_STR}>(
