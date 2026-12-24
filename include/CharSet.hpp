@@ -29,13 +29,13 @@ namespace imp {
                 cBegin, cEnd;
 
             constexpr bool
-            operator<(CharRange r) const noexcept {
-                return this->cBegin < r.cBegin;
+            operator<(const CharRange& obj) const noexcept {
+                return this->cBegin < obj.cBegin;
             }
 
             constexpr bool
-            operator>(CharRange r) const noexcept {
-                return this->cBegin > r.cBegin;
+            operator>(const CharRange& obj) const noexcept {
+                return this->cBegin > obj.cBegin;
             }
         };
 
@@ -46,151 +46,221 @@ namespace imp {
                 arrAscii    = {0, 0};
         };
 
-        template<SortedU32FixedString strSet>
-        inline consteval SetData
-        makeSetData() noexcept {
-            SetData
-                set_data    = {};
+        consteval void
+        filterRanges(SetData& dt) noexcept {
+            std::ranges::sort(dt.vecUnicode, std::greater{});
+            {
+                auto
+                    itCur   = dt.vecUnicode.begin();
+                while (itCur != dt.vecUnicode.end()) {
+                    auto
+                        itNext  = itCur + 1;
+                    if (itNext != dt.vecUnicode.end() && (itNext->cEnd + 1) >= itCur->cBegin) {
+                        itCur->cBegin   = itNext->cBegin;
+                        itCur->cEnd     = std::max(itCur->cEnd, itNext->cEnd);
+                        dt.vecUnicode.erase(itNext);
+                    }
+                    else
+                        itCur   = itNext;
+                }
+            } {
+                while (!dt.vecUnicode.empty()) {
+                    auto&
+                        r   = dt.vecUnicode.back();
+                    if (r.cBegin < 128) {
+                        for (char32_t c = r.cBegin; c <= std::min<char32_t>(127, r.cEnd); ++c) {
+                            dt.arrAscii[(size_t)c >> 6uz] |=
+                                ((uint64_t)1 << ((uint64_t)c & 63));
+                        }
 
+                        if (r.cEnd >= 128) {
+                            r.cBegin    = 128;
+                            break;
+                        }
+                        else {
+                            dt.vecUnicode.pop_back();
+                            continue;
+                        }
+                    } else
+                        break;
+                }
+            }
+        }
+
+        template<CharRange... args>
+        consteval SetData
+        makeRanges() {
+            SetData
+                dt  = {.vecUnicode = {args...}};
+            filterRanges(dt);
+            return dt;
+        }
+
+        template<__impl::SortedU32FixedString str>
+        consteval SetData
+        makeRangesFromChars() {
+            SetData
+                dt  = {};
             StringView<char32_t>
-                strvSet     = (StringView<char32_t>)strSet;
+                strvSet = (StringView<char32_t>)str;
             if (strvSet.ends_with(U'\0'))
                 strvSet.remove_suffix(1);
 
             for (char32_t c : strvSet) {
                 if (c < 128) {
-                    set_data.arrAscii[(uint64_t)c >> 6] |=
+                    dt.arrAscii[(size_t)c >> 6] |=
                         ((uint64_t)1 << ((uint64_t)c & 63));
                 }
                 else {
                     auto
                         it  = std::ranges::lower_bound(
-                                set_data.vecUnicode, CharRange{c, c}, std::greater{});
-                    if (it != set_data.vecUnicode.end() && c == it->cEnd) {
+                                dt.vecUnicode, CharRange{c, c}, std::greater{});
+                    if (it != dt.vecUnicode.end() && c == it->cEnd + 1) {
                         it->cEnd++;
                     }
                     else {
-                        set_data.vecUnicode.insert(
-                            it, CharRange{c, c + 1});
+                        dt.vecUnicode.insert(
+                            it, CharRange{c, c});
                     }
                 }
             }
 
-            return set_data;
+            return dt;
         }
 
-        template<SortedU32FixedString strSet>
-        inline consteval size_t
-        countSetData() noexcept {
+        template<size_t N>
+        struct CharSet {
+            std::array<CharRange, N>
+                arrUnicode  = {};
+            std::array<uint64_t, 2>
+                arrAscii    = {0, 0};
+
+            constexpr bool
+            contains(char c) const noexcept {
+                return (bool)(
+                    this->arrAscii[(size_t)c >> 6] &
+                        ((uint64_t)1 << ((uint64_t)c & 63))
+                );
+            }
+
+            constexpr bool
+            contains(char32_t c) const noexcept {
+                if (c < 128)
+                    return this->contains((char)c);
+                else {
+                    auto
+                        it  = std::ranges::lower_bound(
+                            this->arrUnicode, CharRange{c, c}, std::greater{});
+                    return it != this->arrUnicode.end() && c <= it->cEnd;
+                }
+            }
+        };
+
+        template<CharSet lhs, CharSet rhs>
+        consteval SetData
+        concatSetData() noexcept {
             SetData
-                set_data    = makeSetData<strSet>();
-            return set_data.vecUnicode.size();
+                dt;
+            for (const CharRange& rng : lhs.arrUnicode)
+                dt.vecUnicode.push_back(rng);
+            for (const CharRange& rng : rhs.arrUnicode)
+                dt.vecUnicode.push_back(rng);
+            for (size_t i = 0; i != dt.arrAscii.size(); ++i)
+                dt.arrAscii[i]  = lhs.arrAscii[i] | rhs.arrAscii[i];
+            filterRanges(dt);
+            return dt;
         }
 
-        template<size_t Lhs, size_t Rhs>
-        inline consteval auto
-        concatStrings(const SortedU32FixedString<Lhs>& lhs, const SortedU32FixedString<Rhs>& rhs) noexcept {
-            char32_t
-                lpData[lhs.size() + rhs.size() + 1] = {};
-
-            size_t
-                uCurPos     = 0;
-            for (size_t i = 0; i != lhs.size(); ++i) {
-                lpData[uCurPos++] = lhs[i];
-            }
-
-            for (size_t i = 0; i != rhs.size(); ++i) {
-                lpData[uCurPos++] = rhs[i];
-            }
-
-            lpData[uCurPos] = U'\0';
-            return SortedU32FixedString{ lpData };
+        template<CharSet lhs, CharSet rhs>
+        consteval auto
+        Concat() noexcept {
+            constexpr size_t
+                uCount  = concatSetData<lhs, rhs>().vecUnicode.size();
+            SetData
+                dt      = concatSetData<lhs, rhs>();
+            CharSet<uCount>
+                set     = {};
+            for (size_t i = 0; i != set.arrUnicode.size(); ++i)
+                set.arrUnicode[i]   = dt.vecUnicode[i];
+            for (size_t i = 0; i != set.arrAscii.size(); ++i)
+                set.arrAscii[i]     = dt.arrAscii[i];
+            return CharSet{set};
         }
     }
 
-    template<__impl::SortedU32FixedString strSet>
-    struct CharSet {
-        consteval CharSet() {
-            constexpr size_t
-                uRangeCount = __impl::countSetData<strSet>();
-            __impl::SetData
-                set_data    = __impl::makeSetData<strSet>();
+    template<__impl::CharSet lhs, __impl::CharSet rhs, __impl::CharSet... args>
+    consteval auto Concat() {
+        constexpr auto
+            temp    = __impl::Concat<lhs, rhs>();
+        if constexpr (sizeof...(args) > 0)
+            return Concat<temp, args...>();
+        else
+            return __impl::CharSet{temp};
+    }
 
-            for (size_t i = 0; i != uRangeCount; i++) {
-                this->arrUnicode[i] = set_data.vecUnicode[i];
-            }
+    template<__impl::CharRange... args>
+        requires((args.cBegin <= args.cEnd) && ...)
+    constexpr auto
+    CharRanges() {
+        constexpr size_t
+            uCount  = __impl::makeRanges<args...>().vecUnicode.size();
+        __impl::SetData
+            dt      = __impl::makeRanges<args...>();
+        __impl::CharSet<uCount>
+            set     = { .arrAscii = dt.arrAscii };
 
-            for (size_t i = 0; i != 2; ++i) {
-                this->arrAscii[i]   = set_data.arrAscii[i];
-            }
+        for (size_t i = 0; i != set.arrUnicode.size(); ++i) {
+            set.arrUnicode[i]   = dt.vecUnicode[i];
         }
 
-        constexpr bool
-        contains(char c) const noexcept {
-            return (bool)(
-                this->arrAscii[(uint64_t)c >> 6] &
-                (((uint64_t)1 << ((uint64_t)c & 63)))
-            );
+        return __impl::CharSet<uCount>{set};
+    }
+
+    template<__impl::SortedU32FixedString str>
+        requires (str.size() > 0)
+    constexpr auto
+    CharSet() {
+        constexpr size_t
+            uCount  = __impl::makeRangesFromChars<str>().vecUnicode.size();
+        __impl::SetData
+            dt      = __impl::makeRangesFromChars<str>();
+        __impl::CharSet<uCount>
+            set     = { .arrAscii = dt.arrAscii };
+
+        for (size_t i = 0; i != set.arrUnicode.size(); ++i) {
+            set.arrUnicode[i]   = dt.vecUnicode[i];
         }
 
-        constexpr bool
-        contains(char32_t c) const noexcept {
-            if (c < 128) {
-                return this->contains((char)c);
-            } else {
-                auto
-                    it  = std::ranges::lower_bound(
-                            this->arrUnicode, __impl::CharRange{c, c}, std::greater{});
-                return it != this->arrUnicode.end() && c < it->cEnd;
-            }
-        }
+        return __impl::CharSet<uCount>{set};
+    }
 
-        static constexpr size_t
-        size() noexcept {
-            return __impl::countSetData<strSet>();
-        }
+    inline constexpr __impl::CharSet
+    Digit       = CharRanges<{'0', '9'}>();
 
-        template<__impl::SortedU32FixedString strRhs>
-        consteval auto
-        operator+(const CharSet<strRhs>&) const noexcept {
-            static constexpr auto
-                strConcat   = __impl::concatStrings(strSet, strRhs);
-            return CharSet<strConcat>{};
-        }
+    inline constexpr __impl::CharSet
+    HexDigit    = Concat<Digit, CharRanges<{'a', 'f'}, {'A', 'F'}>()>();
 
-        std::array<uint64_t, 2>
-            arrAscii;
-        std::array<__impl::CharRange, size()>
-            arrUnicode;
-    };
+    inline constexpr __impl::CharSet
+    OctDigit    = CharRanges<{'0', '7'}>();
 
-    inline constexpr CharSet
-    Digit       = CharSet<U"0123456789">{};
+    inline constexpr __impl::CharSet
+    BinDigit    = CharRanges<{'0', '1'}>();
 
-    inline constexpr CharSet
-    HexDigit    = Digit + CharSet<U"abcdefABCDEF">{};
+    inline constexpr __impl::CharSet
+    Uppercase   = CharRanges<{'A', 'Z'}>();
 
-    inline constexpr CharSet
-    OctDigit    = CharSet<U"01234567">{};
+    inline constexpr __impl::CharSet
+    Lowercase   = CharRanges<{'a', 'z'}>();
 
-    inline constexpr CharSet
-    BinDigit    = CharSet<U"01">{};
+    inline constexpr __impl::CharSet
+    Alpha       = Concat<Uppercase, Lowercase>();
 
-    inline constexpr CharSet
-    Uppercase   = CharSet<U"ABCDEFGHIJKLMNOPQRSTUVWXYZ">{};
+    inline constexpr __impl::CharSet
+    Alnum       = Concat<Alpha, Digit>();
 
-    inline constexpr CharSet
-    Lowercase   = CharSet<U"abcdefghijklmnopqrstuvwxyz">{};
+    inline constexpr __impl::CharSet
+    Space       = CharSet<U" \t\v\r\f">();
 
-    inline constexpr CharSet
-    Alpha       = Uppercase + Lowercase;
-
-    inline constexpr CharSet
-    Alnum       = Alpha + Digit;
-
-    inline constexpr CharSet
-    Space       = CharSet<U" \t\v\r\f">{};
-
-    inline constexpr CharSet
-    LineBreak   = CharSet<U"\n">{};
+    inline constexpr __impl::CharSet
+    LineBreak   = CharSet<U"\n">();
 }
