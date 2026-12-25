@@ -100,12 +100,12 @@ namespace imp {
         template<>
         struct decoder<char> {
             using data_type = char;
-            using char_type = char;
+            using cdpt_type = char;
             using iter_type = const data_type*;
 
-            static constexpr std::optional<char_type>
+            static constexpr std::optional<cdpt_type>
             decode(iter_type& itCur, iter_type itEnd) noexcept {
-                std::optional<char_type>
+                std::optional<cdpt_type>
                     optc    = std::nullopt;
                 if (itCur != itEnd)
                     optc    = *itCur++;
@@ -117,12 +117,12 @@ namespace imp {
         template<>
         struct decoder<char8_t> {
             using data_type = char8_t;
-            using char_type = char32_t;
+            using cdpt_type = char32_t;
             using iter_type = const data_type*;
 
-            static constexpr std::optional<char_type>
+            static constexpr std::optional<cdpt_type>
             decode(iter_type& itCur, iter_type itEnd) noexcept {
-                std::optional<char_type>
+                std::optional<cdpt_type>
                     optc    = std::nullopt;
 
                 if (itCur == itEnd)
@@ -182,12 +182,12 @@ namespace imp {
         template<>
         struct decoder<char16le_t> {
             using data_type = char16le_t;
-            using char_type = char32_t;
+            using cdpt_type = char32_t;
             using iter_type = const data_type*;
 
-            static constexpr std::optional<char_type>
+            static constexpr std::optional<cdpt_type>
             decode(iter_type& itCur, iter_type itEnd) noexcept {
-                std::optional<char_type>
+                std::optional<cdpt_type>
                     optc    = std::nullopt;
 
                 if (itCur == itEnd)
@@ -240,12 +240,12 @@ namespace imp {
         template<>
         struct decoder<char16be_t> {
             using data_type = char16be_t;
-            using char_type = char32_t;
+            using cdpt_type = char32_t;
             using iter_type = const data_type*;
 
-            static constexpr std::optional<char_type>
+            static constexpr std::optional<cdpt_type>
             decode(iter_type& itCur, iter_type itEnd) noexcept {
-                std::optional<char_type>
+                std::optional<cdpt_type>
                     optc    = std::nullopt;
 
                 if (itCur == itEnd)
@@ -298,12 +298,12 @@ namespace imp {
         template<>
         struct decoder<char16bom_t> {
             using data_type = char16bom_t;
-            using char_type = char32_t;
+            using cdpt_type = char32_t;
             using iter_type = const data_type*;
 
-            static constexpr std::optional<char_type>
+            static constexpr std::optional<cdpt_type>
             decode(iter_type& itCur, iter_type itEnd, std::endian endianness) noexcept {
-                std::optional<char_type>
+                std::optional<cdpt_type>
                     optc    = std::nullopt;
 
                 if (itCur == itEnd)
@@ -356,10 +356,10 @@ namespace imp {
         template<>
         struct decoder<char16_t> {
             using data_type = char16_t;
-            using char_type = char32_t;
+            using cdpt_type = char32_t;
             using iter_type = const data_type*;
 
-            static constexpr std::optional<char_type>
+            static constexpr std::optional<cdpt_type>
             decode(iter_type& itCur, iter_type itEnd) noexcept {
                 using decoder_impl  =
                     std::conditional_t<std::endian::native == std::endian::little,
@@ -375,12 +375,12 @@ namespace imp {
         template<>
         struct decoder<char32le_t> {
             using data_type = char32le_t;
-            using char_type = char32_t;
+            using cdpt_type = char32_t;
             using iter_type = const data_type*;
 
-            static constexpr std::optional<char_type>
+            static constexpr std::optional<cdpt_type>
             decode(iter_type& itCur, iter_type itEnd) noexcept {
-                std::optional<char_type>
+                std::optional<cdpt_type>
                     optc    = std::nullopt;
                 if (itCur != itEnd) {
                     uint32_t
@@ -400,12 +400,12 @@ namespace imp {
         template<>
         struct decoder<char32be_t> {
             using data_type = char32be_t;
-            using char_type = char32_t;
+            using cdpt_type = char32_t;
             using iter_type = const data_type*;
 
-            static constexpr std::optional<char_type>
+            static constexpr std::optional<cdpt_type>
             decode(iter_type& itCur, iter_type itEnd) noexcept {
-                std::optional<char_type>
+                std::optional<cdpt_type>
                     optc    = std::nullopt;
                 if (itCur != itEnd) {
                     uint32_t
@@ -425,12 +425,12 @@ namespace imp {
         template<>
         struct decoder<char32bom_t> {
             using data_type = char32bom_t;
-            using char_type = char32_t;
+            using cdpt_type = char32_t;
             using iter_type = const data_type*;
 
-            static constexpr std::optional<char_type>
+            static constexpr std::optional<cdpt_type>
             decode(iter_type& itCur, iter_type itEnd, std::endian endianness) noexcept {
-                std::optional<char_type>
+                std::optional<cdpt_type>
                     optc    = std::nullopt;
                 if (itCur != itEnd) {
                     uint32_t
@@ -450,10 +450,10 @@ namespace imp {
         template<>
         struct decoder<char32_t> {
             using data_type = char32_t;
-            using char_type = char32_t;
+            using cdpt_type = char32_t;
             using iter_type = const data_type*;
 
-            static constexpr std::optional<char_type>
+            static constexpr std::optional<cdpt_type>
             decode(iter_type& itCur, iter_type itEnd) noexcept {
                 using decoder_impl  =
                     std::conditional_t<std::endian::native == std::endian::little,
