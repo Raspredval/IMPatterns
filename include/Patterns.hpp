@@ -107,19 +107,19 @@ namespace imp {
 
         using MemStream =
             imp::MemStream<CharT>;
-        using MemStreamCharType =
-            typename MemStream::char_type;
+        using CodePointType =
+            typename MemStream::cdpt_type;
 
         template<size_t N>
         using FixedString =
-            imp::FixedString<MemStreamCharType, N>;
+            imp::FixedString<CodePointType, N>;
 
         template<size_t N>
         using TaggedFixedString =
-            __impl::TaggedFixedString<MemStreamCharType, N, CaptTag>;
+            __impl::TaggedFixedString<CodePointType, N, CaptTag>;
 
         using Dictionary =
-            imp::Dictionary<MemStreamCharType>;
+            imp::Dictionary<CodePointType>;
 
         template<typename Fn>
         struct __wrapper : public Fn {};
@@ -450,7 +450,7 @@ namespace imp {
                     iEnd    = iBegin;
                 typename Dictionary::DictMatch
                     dm      = dict.StartMatch();
-                std::optional<MemStreamCharType>
+                std::optional<CodePointType>
                     optc    = {};
                 while ((bool)(optc = stream.Read())) {
                     dm      = dict.NextMatch(dm, *optc);
@@ -490,7 +490,7 @@ namespace imp {
 
                     typename Dictionary::DictMatch
                         dm          = dict.StartMatch();
-                    std::optional<MemStreamCharType>
+                    std::optional<CodePointType>
                         optc;
                     while ((optc = streamMatch.Read())) {
                         dm  = dict.NextMatch(dm, *optc);
@@ -526,7 +526,7 @@ namespace imp {
 
                 typename Dictionary::DictMatch
                     dm      = dict.StartMatch();
-                std::optional<MemStreamCharType>
+                std::optional<CodePointType>
                     optc    = {};
                 __impl::uhalfptr_t
                     uWordID = __impl::uhalfptr_max;

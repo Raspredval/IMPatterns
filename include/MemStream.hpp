@@ -14,7 +14,7 @@ namespace imp {
         class MemStream {
         public:
             using data_type = typename __impl::decoder<T>::data_type;
-            using char_type = typename __impl::decoder<T>::char_type;
+            using cdpt_type = typename __impl::decoder<T>::cdpt_type;
             using iter_type = typename __impl::decoder<T>::iter_type;
 
             MemStream(std::span<const data_type> spnData) :
@@ -30,7 +30,7 @@ namespace imp {
                 return !this->Bad();
             }
 
-            std::optional<char_type>
+            std::optional<cdpt_type>
             Read() noexcept {
                 return __impl::decoder<T>::decode(
                     this->itPos, this->spnData.data() + this->spnData.size());
@@ -156,7 +156,7 @@ namespace imp {
             this->itPos     = this->spnData.data();
         }
 
-        std::optional<char_type>
+        std::optional<cdpt_type>
         Read() noexcept {
             return __impl::decoder<char16bom_t>::decode(
                 this->itPos, this->spnData.data() + this->spnData.size(),
@@ -250,7 +250,7 @@ namespace imp {
             this->itPos     = this->spnData.data();
         }
 
-        std::optional<char_type>
+        std::optional<cdpt_type>
         Read() noexcept {
             return __impl::decoder<char32bom_t>::decode(
                 this->itPos, this->spnData.data() + this->spnData.size(),
