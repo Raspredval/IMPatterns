@@ -25,6 +25,17 @@ namespace imp {
     enum class char32be_t : char32_t;
     enum class char32bom_t: char32_t;
 
+    enum class Endian : int {
+        Other   = 0,
+        Little  = 67,
+        Big     = 69,
+        Native  =
+            (std::endian::native == std::endian::little || std::endian::native == std::endian::big)
+                ? (std::endian::native == std::endian::little)
+                    ? Endian::Little : Endian::Big
+                : Endian::Other
+    };
+
     template<typename T>
     concept CharType =
         __impl::any_of<T,
@@ -179,7 +190,7 @@ namespace imp {
             }
         };
 
-        template<typename DataT, std::endian endianness>
+        template<typename DataT, Endian endianness>
             requires (sizeof(DataT) == sizeof(char16_t))
         struct utf16_decoder_impl {
             using data_type = DataT;
@@ -196,7 +207,7 @@ namespace imp {
 
                 uint16_t
                     c16     = (uint16_t)*itCur++;
-                if constexpr (std::endian::native != endianness) {
+                if constexpr (Endian::Native != endianness) {
                     c16     = std::byteswap(c16);
                 }
 
@@ -217,7 +228,7 @@ namespace imp {
                     uHigh   = (uint32_t)c16 - 0xD800;
 
                 c16         = (uint16_t)*itCur++;
-                if constexpr (std::endian::native != endianness) {
+                if constexpr (Endian::Native != endianness) {
                     c16     = std::byteswap(c16);
                 }
 
@@ -239,13 +250,13 @@ namespace imp {
         };
 
         template<typename CharT>
-        struct utf16_decoder_impl<CharT, std::endian{}> {
+        struct utf16_decoder_impl<CharT, Endian::Other> {
             using data_type = char16bom_t;
             using cdpt_type = char32_t;
             using iter_type = const data_type*;
 
             static constexpr std::optional<cdpt_type>
-            decode(iter_type& itCur, iter_type itEnd, std::endian endianness) noexcept {
+            decode(iter_type& itCur, iter_type itEnd, Endian endianness) noexcept {
                 std::optional<cdpt_type>
                     optc    = std::nullopt;
 
@@ -254,8 +265,8 @@ namespace imp {
 
                 uint16_t
                     c16     = (uint16_t)*itCur++;
-                if (std::endian::native != endianness) {
-                    c16     = (uint16_t)((c16 >> 8) | (c16 << 8));
+                if (Endian::Native != endianness) {
+                    c16     = std::byteswap(c16);
                 }
 
                 int
@@ -275,8 +286,8 @@ namespace imp {
                     uHigh   = (uint32_t)c16 - 0xD800;
 
                 c16         = (uint16_t)*itCur++;
-                if (std::endian::native != endianness) {
-                    c16     = (uint16_t)((c16 >> 8) | (c16 << 8));
+                if (Endian::Native != endianness) {
+                    c16     = std::byteswap(c16);
                 }
 
                 if (!isLowSurrogate(c16))
@@ -298,21 +309,21 @@ namespace imp {
 
         template<>
         struct decoder<char16le_t> :
-            public utf16_decoder_impl<char16le_t, std::endian::little>{};
+            public utf16_decoder_impl<char16le_t, Endian::Little>{};
 
         template<>
         struct decoder<char16be_t> :
-            public utf16_decoder_impl<char16be_t, std::endian::big>{};
+            public utf16_decoder_impl<char16be_t, Endian::Big>{};
 
         template<>
         struct decoder<char16bom_t> :
-            public utf16_decoder_impl<char16bom_t, std::endian{}>{};
+            public utf16_decoder_impl<char16bom_t, Endian::Other>{};
 
         template<>
         struct decoder<char16_t> :
-            public utf16_decoder_impl<char16_t, std::endian::native>{};
+            public utf16_decoder_impl<char16_t, Endian::Native>{};
 
-        template<typename DataT, std::endian endianness>
+        template<typename DataT, Endian endianness>
             requires (sizeof(DataT) == sizeof(char32_t))
         struct utf32_decoder_impl {
             using data_type = DataT;
@@ -326,7 +337,7 @@ namespace imp {
                 if (itCur != itEnd) {
                     uint32_t
                         c   = (uint32_t)*itCur++;
-                    if constexpr (std::endian::native != endianness) {
+                    if constexpr (Endian::Native != endianness) {
                         c   = std::byteswap(c);
                     }
 
@@ -339,19 +350,19 @@ namespace imp {
         };
 
         template<typename DataT>
-        struct utf32_decoder_impl<DataT, std::endian{}> {
+        struct utf32_decoder_impl<DataT, Endian::Other> {
             using data_type = char32bom_t;
             using cdpt_type = char32_t;
             using iter_type = const data_type*;
 
             static constexpr std::optional<cdpt_type>
-            decode(iter_type& itCur, iter_type itEnd, std::endian endianness) noexcept {
+            decode(iter_type& itCur, iter_type itEnd, Endian endianness) noexcept {
                 std::optional<cdpt_type>
                     optc    = std::nullopt;
                 if (itCur != itEnd) {
                     uint32_t
                         c   = (uint32_t)*itCur++;
-                    if (std::endian::native != endianness) {
+                    if (Endian::Native != endianness) {
                         c   = std::byteswap(c);
                     }
 
@@ -365,18 +376,18 @@ namespace imp {
 
         template<>
         struct decoder<char32le_t> :
-            public utf32_decoder_impl<char32le_t, std::endian::little>{};
+            public utf32_decoder_impl<char32le_t, Endian::Little>{};
 
         template<>
         struct decoder<char32be_t> :
-            public utf32_decoder_impl<char32be_t, std::endian::big>{};
+            public utf32_decoder_impl<char32be_t, Endian::Big>{};
 
         template<>
         struct decoder<char32bom_t> :
-            public utf32_decoder_impl<char32bom_t, std::endian{}>{};
+            public utf32_decoder_impl<char32bom_t, Endian::Other>{};
 
         template<>
         struct decoder<char32_t> :
-            public utf32_decoder_impl<char32_t, std::endian::native>{};
+            public utf32_decoder_impl<char32_t, Endian::Native>{};
     }
 }
