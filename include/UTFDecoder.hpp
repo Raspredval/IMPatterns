@@ -179,9 +179,10 @@ namespace imp {
             }
         };
 
-        template<>
-        struct decoder<char16le_t> {
-            using data_type = char16le_t;
+        template<typename DataT, std::endian endianness>
+            requires std::same_as<std::underlying_type_t<DataT>, char16_t>
+        struct utf16_decoder_impl {
+            using data_type = DataT;
             using cdpt_type = char32_t;
             using iter_type = const data_type*;
 
@@ -195,7 +196,7 @@ namespace imp {
 
                 uint16_t
                     c16     = (uint16_t)*itCur++;
-                if constexpr (std::endian::native != std::endian::little) {
+                if constexpr (std::endian::native != endianness) {
                     c16     = std::byteswap(c16);
                 }
 
@@ -216,7 +217,7 @@ namespace imp {
                     uHigh   = (uint32_t)c16 - 0xD800;
 
                 c16         = (uint16_t)*itCur++;
-                if constexpr (std::endian::native != std::endian::little) {
+                if constexpr (std::endian::native != endianness) {
                     c16     = std::byteswap(c16);
                 }
 
@@ -238,62 +239,12 @@ namespace imp {
         };
 
         template<>
-        struct decoder<char16be_t> {
-            using data_type = char16be_t;
-            using cdpt_type = char32_t;
-            using iter_type = const data_type*;
+        struct decoder<char16le_t> :
+            public utf16_decoder_impl<char16le_t, std::endian::little>{};
 
-            static constexpr std::optional<cdpt_type>
-            decode(iter_type& itCur, iter_type itEnd) noexcept {
-                std::optional<cdpt_type>
-                    optc    = std::nullopt;
-
-                if (itCur == itEnd)
-                    return optc;
-
-                uint16_t
-                    c16     = (uint16_t)*itCur++;
-                if constexpr (std::endian::native != std::endian::big) {
-                    c16     = (uint16_t)((c16 >> 8) | (c16 << 8));
-                }
-
-                int
-                    iBytes  = bytesPerCodepoint((char16_t)c16);
-
-                if (iBytes == 2) {
-                    optc    = (char16_t)c16;
-                    return optc;
-                }
-
-                if (itCur == itEnd)
-                    return optc;
-
-                if (!isHighSurrogate(c16))
-                    return optc;
-                uint32_t
-                    uHigh   = (uint32_t)c16 - 0xD800;
-
-                c16         = (uint16_t)*itCur++;
-                if constexpr (std::endian::native != std::endian::big) {
-                    c16     = (uint16_t)((c16 >> 8) | (c16 << 8));
-                }
-
-                if (!isLowSurrogate(c16))
-                    return optc;
-                uint32_t
-                    uLow    = (uint32_t)c16 - 0xDC00;
-
-                uint32_t
-                    c32     = 0x10000 + uHigh * 0x400 + uLow;
-
-
-                if (!isValidCodepoint(c32) || widthUTF16(c32) != iBytes)
-                    return optc;
-
-                optc        = (char32_t)c32;
-                return optc;
-            }
-        };
+        template<>
+        struct decoder<char16be_t> :
+            public utf16_decoder_impl<char16be_t, std::endian::big>{};
 
         template<>
         struct decoder<char16bom_t> {
@@ -372,9 +323,10 @@ namespace imp {
             }
         };
 
-        template<>
-        struct decoder<char32le_t> {
-            using data_type = char32le_t;
+        template<typename DataT, std::endian endianness>
+            requires std::same_as<std::underlying_type_t<DataT>, char32_t>
+        struct utf32_decoder_impl {
+            using data_type = DataT;
             using cdpt_type = char32_t;
             using iter_type = const data_type*;
 
@@ -385,7 +337,7 @@ namespace imp {
                 if (itCur != itEnd) {
                     uint32_t
                         c   = (uint32_t)*itCur++;
-                    if constexpr (std::endian::native != std::endian::little) {
+                    if constexpr (std::endian::native != endianness) {
                         c   = std::byteswap(c);
                     }
 
@@ -398,29 +350,12 @@ namespace imp {
         };
 
         template<>
-        struct decoder<char32be_t> {
-            using data_type = char32be_t;
-            using cdpt_type = char32_t;
-            using iter_type = const data_type*;
+        struct decoder<char32le_t> :
+            public utf32_decoder_impl<char32le_t, std::endian::little>{};
 
-            static constexpr std::optional<cdpt_type>
-            decode(iter_type& itCur, iter_type itEnd) noexcept {
-                std::optional<cdpt_type>
-                    optc    = std::nullopt;
-                if (itCur != itEnd) {
-                    uint32_t
-                        c   = (uint32_t)*itCur++;
-                    if constexpr (std::endian::native != std::endian::big) {
-                        c   = std::byteswap(c);
-                    }
-
-                    if (isValidCodepoint(c))
-                        optc    = c;
-                }
-
-                return optc;
-            }
-        };
+        template<>
+        struct decoder<char32be_t> :
+            public utf32_decoder_impl<char32be_t, std::endian::big>{};
 
         template<>
         struct decoder<char32bom_t> {
