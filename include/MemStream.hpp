@@ -131,24 +131,24 @@ namespace imp {
         MemStream(std::span<const char16bom_t> spnData) {
             static constexpr char16bom_t
                 LE_BOM  = (char16bom_t)(
-                    (std::endian::native == std::endian::little)
+                    (Endian::Native == Endian::Little)
                         ? u'\uFEFF' : std::byteswap(u'\uFEFF')),
                 BE_BOM  = (char16bom_t)(
-                    (std::endian::native == std::endian::big)
+                    (Endian::Native == Endian::Big)
                         ? u'\uFEFF' : std::byteswap(u'\uFEFF'));
 
             std::basic_string_view<char16bom_t>
                 strvData    = { spnData.data(), spnData.size() };
             if (strvData.starts_with(LE_BOM)) {
-                this->endianness    = std::endian::little;
+                this->endianness    = Endian::Little;
                 strvData.remove_prefix(1);
             }
             else if (strvData.starts_with(BE_BOM)) {
-                this->endianness    = std::endian::big;
+                this->endianness    = Endian::Big;
                 strvData.remove_prefix(1);
             }
             else {
-                this->endianness    = {};
+                this->endianness    = Endian::Other;
                 strvData            = {};
             }
 
@@ -163,13 +163,13 @@ namespace imp {
                 this->endianness);
         }
 
-        std::endian
+        Endian
         Endianness() const noexcept {
             return this->endianness;
         }
 
     private:
-        std::endian
+        Endian
             endianness;
     };
 
@@ -179,7 +179,7 @@ namespace imp {
         MemStream(std::span<const char32le_t> spnData, bool bCheckBOM = false) {
             static constexpr char32le_t
                 LE_BOM  = (char32le_t)(
-                    (std::endian::native == std::endian::little)
+                    (Endian::Native == Endian::Little)
                         ? U'\uFEFF' : std::byteswap(U'\uFEFF'));
 
             std::basic_string_view<char32le_t>
@@ -202,7 +202,7 @@ namespace imp {
         MemStream(std::span<const char32be_t> spnData, bool bCheckBOM = false) {
             static constexpr char32be_t
                 BE_BOM  = (char32be_t)(
-                    (std::endian::native == std::endian::big)
+                    (Endian::Native == Endian::Big)
                         ? U'\uFEFF' : std::byteswap(U'\uFEFF'));
 
             std::basic_string_view<char32be_t>
@@ -225,24 +225,24 @@ namespace imp {
         MemStream(std::span<const char32bom_t> spnData) {
             static constexpr char32bom_t
                 LE_BOM  = (char32bom_t)(
-                    (std::endian::native == std::endian::little)
+                    (Endian::Native == Endian::Little)
                         ? U'\uFEFF' : std::byteswap(U'\uFEFF')),
                 BE_BOM  = (char32bom_t)(
-                    (std::endian::native == std::endian::big)
+                    (Endian::Native == Endian::Big)
                         ? U'\uFEFF' : std::byteswap(U'\uFEFF'));
 
             std::basic_string_view<char32bom_t>
                 strvData    = { spnData.data(), spnData.size() };
             if (strvData.starts_with(LE_BOM)) {
-                this->endianness    = std::endian::little;
+                this->endianness    = Endian::Little;
                 strvData.remove_prefix(1);
             }
             else if (strvData.starts_with(BE_BOM)) {
-                this->endianness    = std::endian::big;
+                this->endianness    = Endian::Big;
                 strvData.remove_prefix(1);
             }
             else {
-                this->endianness    = {};
+                this->endianness    = Endian::Other;
                 strvData            = {};
             }
 
@@ -257,13 +257,13 @@ namespace imp {
                 this->endianness);
         }
 
-        std::endian
+        Endian
         Endianness() const noexcept {
             return this->endianness;
         }
 
     private:
-        std::endian
+        Endian
             endianness;
     };
 }
