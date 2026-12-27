@@ -25,15 +25,27 @@ namespace imp {
     enum class char32be_t : char32_t;
     enum class char32bom_t: char32_t;
 
+    template<std::endian endianness>
+    struct implEndian :
+        public std::integral_constant<int, 0>{};
+
+    template<>
+    struct implEndian<std::endian::little> :
+        public std::integral_constant<int, 67>{};
+
+    template<>
+    struct implEndian<std::endian::big> :
+        public std::integral_constant<int, 69>{};
+
+    template<std::endian endianness>
+    constexpr int
+        implEndian_v = implEndian<endianness>::value;
+
     enum class Endian : int {
         Other   = 0,
-        Little  = 67,
-        Big     = 69,
-        Native  =
-            (std::endian::native == std::endian::little || std::endian::native == std::endian::big)
-                ? (std::endian::native == std::endian::little)
-                    ? Endian::Little : Endian::Big
-                : Endian::Other
+        Little  = implEndian_v<std::endian::little>,
+        Big     = implEndian_v<std::endian::big>,
+        Native  = implEndian_v<std::endian::native>
     };
 
     template<typename T>
@@ -251,7 +263,7 @@ namespace imp {
 
         template<typename CharT>
         struct utf16_decoder_impl<CharT, Endian::Other> {
-            using data_type = char16bom_t;
+            using data_type = CharT;
             using cdpt_type = char32_t;
             using iter_type = const data_type*;
 
@@ -351,7 +363,7 @@ namespace imp {
 
         template<typename DataT>
         struct utf32_decoder_impl<DataT, Endian::Other> {
-            using data_type = char32bom_t;
+            using data_type = DataT;
             using cdpt_type = char32_t;
             using iter_type = const data_type*;
 
