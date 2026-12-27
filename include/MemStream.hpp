@@ -85,7 +85,7 @@ namespace imp {
         MemStream(std::span<const char16le_t> spnData, bool bCheckBOM = false) {
             static constexpr char16le_t
                 LE_BOM  = (char16le_t)(
-                    (std::endian::native == std::endian::little)
+                    (Endian::Native == Endian::Little)
                         ? u'\uFEFF' : std::byteswap(u'\uFEFF'));
 
             std::basic_string_view<char16le_t>
@@ -94,7 +94,7 @@ namespace imp {
                 if (strvData.starts_with(LE_BOM))
                     strvData.remove_prefix(1);
                 else
-                    strvData    = {};
+                    strvData    = {nullptr, 0};
             }
 
             this->spnData   = strvData;
@@ -108,7 +108,7 @@ namespace imp {
         MemStream(std::span<const char16be_t> spnData, bool bCheckBOM = false) {
             static constexpr char16be_t
                 BE_BOM  = (char16be_t)(
-                    (std::endian::native == std::endian::big)
+                    (Endian::Native == Endian::Big)
                         ? u'\uFEFF' : std::byteswap(u'\uFEFF'));
 
             std::basic_string_view<char16be_t>
@@ -117,7 +117,7 @@ namespace imp {
                 if (strvData.starts_with(BE_BOM))
                     strvData.remove_prefix(1);
                 else
-                    strvData    = {};
+                    strvData    = {nullptr, 0};
             }
 
             this->spnData   = strvData;
@@ -149,7 +149,7 @@ namespace imp {
             }
             else {
                 this->endianness    = Endian::Other;
-                strvData            = {};
+                strvData            = {nullptr, 0};
             }
 
             this->spnData   = strvData;
@@ -188,7 +188,7 @@ namespace imp {
                 if (strvData.starts_with(LE_BOM))
                     strvData.remove_prefix(1);
                 else
-                    strvData    = {};
+                    strvData    = {nullptr, 0};
             }
 
             this->spnData   = strvData;
@@ -211,7 +211,7 @@ namespace imp {
                 if (strvData.starts_with(BE_BOM))
                     strvData.remove_prefix(1);
                 else
-                    strvData    = {};
+                    strvData    = {nullptr, 0};
             }
 
             this->spnData   = strvData;
@@ -243,7 +243,7 @@ namespace imp {
             }
             else {
                 this->endianness    = Endian::Other;
-                strvData            = {};
+                strvData            = {nullptr, 0};
             }
 
             this->spnData   = strvData;
