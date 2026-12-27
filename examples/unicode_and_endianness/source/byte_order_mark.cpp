@@ -26,11 +26,14 @@ tryEvalFile(std::string_view strvFilename) {
         throw std::runtime_error("invalid utf16-bom sample");
 
     switch (stream.Endianness()) {
-    break; case std::endian::little:
+    break; case imp::Endian::Little:
         std::print("little-endian:\n");
 
-    break; case std::endian::big:
+    break; case imp::Endian::Big:
         std::print("big-endian:\n");
+
+    break; default:
+        std::unreachable();
     }
 
     if (!pt::Eval(pt::Fn<grammar::eval>(), stream)) {
