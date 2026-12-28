@@ -25,27 +25,15 @@ namespace imp {
     enum class char32be_t : char32_t;
     enum class char32bom_t: char32_t;
 
-    template<std::endian endianness>
-    struct implEndian :
-        public std::integral_constant<int, 0>{};
-
-    template<>
-    struct implEndian<std::endian::little> :
-        public std::integral_constant<int, 67>{};
-
-    template<>
-    struct implEndian<std::endian::big> :
-        public std::integral_constant<int, 69>{};
-
-    template<std::endian endianness>
-    constexpr int
-        implEndian_v = implEndian<endianness>::value;
-
+    static_assert(std::endian::little != std::endian::big &&
+        (std::endian::native == std::endian::little ||
+        std::endian::native == std::endian::big));
     enum class Endian : int {
-        Other   = 0,
-        Little  = implEndian_v<std::endian::little>,
-        Big     = implEndian_v<std::endian::big>,
-        Native  = implEndian_v<std::endian::native>
+        Unknown = 0,
+        Little  = 67,
+        Big     = 69,
+        Native  = (std::endian::native == std::endian::little)
+                    ? Endian::Little : Endian::Big
     };
 
     template<typename T>
@@ -262,7 +250,7 @@ namespace imp {
         };
 
         template<typename CharT>
-        struct utf16_decoder_impl<CharT, Endian::Other> {
+        struct utf16_decoder_impl<CharT, Endian::Unknown> {
             using data_type = CharT;
             using cdpt_type = char32_t;
             using iter_type = const data_type*;
@@ -329,7 +317,7 @@ namespace imp {
 
         template<>
         struct decoder<char16bom_t> :
-            public utf16_decoder_impl<char16bom_t, Endian::Other>{};
+            public utf16_decoder_impl<char16bom_t, Endian::Unknown>{};
 
         template<>
         struct decoder<char16_t> :
@@ -362,7 +350,7 @@ namespace imp {
         };
 
         template<typename DataT>
-        struct utf32_decoder_impl<DataT, Endian::Other> {
+        struct utf32_decoder_impl<DataT, Endian::Unknown> {
             using data_type = DataT;
             using cdpt_type = char32_t;
             using iter_type = const data_type*;
@@ -396,7 +384,7 @@ namespace imp {
 
         template<>
         struct decoder<char32bom_t> :
-            public utf32_decoder_impl<char32bom_t, Endian::Other>{};
+            public utf32_decoder_impl<char32bom_t, Endian::Unknown>{};
 
         template<>
         struct decoder<char32_t> :
