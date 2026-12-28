@@ -61,7 +61,7 @@ namespace imp {
 
         inline constexpr int
         bytesPerCodepoint(char16_t c) noexcept {
-            return (1 + (c >= 0xD800 && c <= 0xDFFF)) << 1;
+            return (c >= 0xD800 && c <= 0xDFFF) ? 4 : 2;
         }
 
         inline constexpr int
