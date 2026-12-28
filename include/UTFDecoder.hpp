@@ -64,7 +64,7 @@ namespace imp {
             return (1 + (c >= 0xD800 && c <= 0xDFFF)) << 1;
         }
 
-        static constexpr int
+        inline constexpr int
         bytesPerCodepoint(char8_t c) noexcept {
             if (c < 128)
                 return 1;
@@ -81,7 +81,7 @@ namespace imp {
             }
         }
 
-        static constexpr bool
+        inline constexpr bool
         isTrail(char8_t c8) noexcept {
             uint8_t
                 c   = c8;
