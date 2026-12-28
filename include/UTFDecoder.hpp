@@ -85,7 +85,7 @@ namespace imp {
         isTrail(char8_t c8) noexcept {
             uint8_t
                 c   = c8;
-            return (c & 0b1100'0000) == 0b1000'0000;
+            return std::countl_one(c) == 1;
         }
 
         inline constexpr int
@@ -102,7 +102,7 @@ namespace imp {
 
         inline constexpr int
         widthUTF16(char32_t c) noexcept {
-            return (1 + (c > 0xFFFF)) << 1;
+            return (c > 0xFFFF) ? 4 : 2;
         }
 
         template<CharType T>
