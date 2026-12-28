@@ -148,7 +148,7 @@ namespace imp {
                 strvData.remove_prefix(1);
             }
             else {
-                this->endianness    = Endian::Other;
+                this->endianness    = Endian::Unknown;
                 strvData            = {nullptr, 0};
             }
 
@@ -242,7 +242,7 @@ namespace imp {
                 strvData.remove_prefix(1);
             }
             else {
-                this->endianness    = Endian::Other;
+                this->endianness    = Endian::Unknown;
                 strvData            = {nullptr, 0};
             }
 
